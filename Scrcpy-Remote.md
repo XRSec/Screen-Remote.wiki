@@ -1,1 +1,0 @@
-Scrcpy 远程 / Scrcpy Remote

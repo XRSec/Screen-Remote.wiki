@@ -64,7 +64,7 @@
 - 行：会话表单 row、设置 row。
 - 输入：会话输入框组件。
 - 开关：`IOSSwitch`。
-- 下拉和选择：selector 子窗口。
+- 下拉和选择：selector 子窗口；纵向参数选择器的交互与边界见 [会话参数选择器](开发文档-指南-会话参数选择器)。
 - 颜色与尺寸：`AppColors`、`AppDimens`、`AppTextSizes`、`IosDesignTokens`。
 
 复用规则：

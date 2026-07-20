@@ -34,7 +34,7 @@
 - resource-id
 - text
 - content-desc
-- clickable/focusable/checkable/checked
+- clickable/enabled/focusable/checkable/checked/selected
 
 它不擅长读取：
 
@@ -54,9 +54,11 @@
 - `text`
 - `contentDescription`
 - `clickable`
+- `enabled`
 - `focusable`
 - `checkable`
 - `checked`
+- `selected`
 - `scrollable`
 - `visibleToUser`
 
@@ -113,33 +115,43 @@
 - `Image*` 识别为 `IMAGE`
 - `TextView` 或类名含 `Text` 识别为 `TEXT`
 
-#### 5. 自绘小方块勾选项
+#### 5. 自绘和语义勾选项
 
 为了兼容一些应用里不是原生 `CheckBox/RadioButton` 的自绘控件，当前增加了自定义 `TOGGLE` 启发式。
 
-命中条件：
+当节点尺寸紧凑（不超过 `200px`，宽高比不超过 `3.2`）时，以下信号可以将 `ImageView`、`Button`、`View` 或小容器提升为 `TOGGLE`：
 
-- 类名是 `android.view.View`
-- `clickable=true` 或 `focusable=true`
-- `checkable=false`
+- XML 自身 `checkable=true`
 - `resource-id` 命中以下关键词之一：
   - `scb_`
   - `check`
   - `toggle`
-  - `switch`
   - `radio`
-- bounds 尺寸较小，当前限制为 `16..96`
-- 宽高比例不能太极端，避免把整行容器错判成 toggle
+  - `protocol_checkbox`
+  - `confirm_container`
+  - `agree/consent`
+- `content-desc` 含“勾选/复选/已选中/未选中/同意协议”或对应英文语义
+- 节点本身无语义，但它是协议文本组内唯一的小型可交互图标
 
-这条规则主要覆盖：
+这条规则实际覆盖：
 
-- `scb_call_type*`
-- `scb_cancel_app_notify`
-- `scb_not_user_present`
-- `scb_load_user_app`
-- `scb_load_system_app`
+- 快手使用 `selected=true` 的 `protocol_checkbox`
+- 携程带“勾选服务协议”描述的 `ImageView`
+- 闲鱼狭长的 `confirm_container`
+- 小红书类名是 `Button`、描述为“未选中，同意”的协议框
+- 百度 `checkable=false` 但描述为“已勾选协议”的 `CheckBox`
 
-#### 6. 容器类
+#### 6. 自绘按钮容器
+
+对于可点击、尺寸像按钮、资源名含 `login/btn/confirm/submit/next` 等语义，且只在子节点中暴露文字的容器，解析器会：
+
+- 提升为 `BUTTON`
+- 从子节点上提按钮文字
+- 保留父节点的 `enabled` 状态
+
+这能正确处理快手的禁用登录按钮和唯品会的一键登录容器。
+
+#### 7. 容器类
 
 以下类名识别为 `CONTAINER`：
 
@@ -150,7 +162,7 @@
 - `ScrollView`
 - `WebView`
 
-#### 7. 其余节点
+#### 8. 其余节点
 
 未命中上述规则的节点归类为 `OTHER`。
 
@@ -160,8 +172,9 @@
 
 1. `text`
 2. `content-desc`
-3. `resource-id` 人类化
-4. 密码输入框 fallback 为 `Password`
+3. 对 `INPUT/BUTTON` 上提子节点的 `text/content-desc`
+4. `resource-id` 人类化
+5. 密码输入框 fallback 为 `Password`
 
 `resource-id` fallback 只对部分类型启用，避免大量无意义标签污染覆盖层。
 
@@ -172,6 +185,8 @@
 - `layout`
 - `container`
 - 过短的可疑英文短码
+- 私有区字符组成的图标字体，如支付宝页面中的 `\uE000..\uF8FF` 字形
+- `obfuscated` 和 `0_resource_name_obfuscated` 这类混淆资源名
 
 ### 过滤规则
 
@@ -189,6 +204,7 @@
 - 输入框
 - 文本、按钮、开关这类有语义的叶子节点
 - 小尺寸可交互图片
+- 已判定为 `TOGGLE` 的协议指示器，即使它嵌在更大的协议容器中
 - 含输入或文本的语义容器
 - 有明确标签的交互容器
 
@@ -223,6 +239,8 @@
 - `CONTAINER` 灰蓝色
 - `OTHER` 浅灰色
 
+`enabled=false` 的节点使用灰色边框，标签增加 `[disabled]`，便于区分尚不可提交的登录/验证码按钮。
+
 ### 开关与勾选项的视觉规则
 
 当前 `TOGGLE` 不再只在选中时才有反馈，而是始终显示控件类型。
@@ -246,7 +264,13 @@
 
 ### 已选中与未选中的显示
 
-当前规则如下：
+有效选中状态按以下顺序合并：
+
+1. `checked=true`
+2. `selected=true`
+3. `content-desc` 明确写出“已选中/已勾选/checked/selected”，并排除“未选中/未勾选/unchecked/unselected”
+
+覆盖层显示规则如下：
 
 - 已选中 `checkbox` 显示绿色底和白色勾
 - 未选中 `checkbox` 显示灰色底和灰色勾
@@ -281,6 +305,11 @@
 - `CompoundButton` 识别为 `TOGGLE`
 - `scb_*` 小尺寸可点击 `View` 识别为 `TOGGLE`
 - 大尺寸 `switch_container` 不会误判为 `TOGGLE`
+- `selected=true` 的图片协议框可读为已选中
+- 语义描述、协议组邻接关系和 `confirm_container` 可识别为 `TOGGLE`
+- 空父输入框/按钮能上提子节点标签
+- 私有区图标字体不会覆盖真实 `content-desc`
+- 禁用自绘登录按钮保留 `enabled=false`
 
 这些测试只能证明解析规则成立，不能证明所有目标应用的视觉状态都能被正确读取。
 

@@ -1,184 +1,48 @@
-# 事件系统与 Shell 接入
+# 事件、监控与 Shell 接入
 
+[English](Events-Monitoring-and-Shell-Integration) · [会话状态与事件](开发文档-架构-会话状态与事件)
 
-相关文档：
+项目有两套用途不同的事件模型：`SessionEvent` 是活动远控会话的正式运行时输入；`ScrcpyEventBus` 是应用级跨组件通知、统计和兼容投影。后者不能替代 Session 状态机。
 
-- [运行时主链路](开发文档-架构-运行时主链路)
-- [事件流、监控与采样](开发文档-指南-事件流监控与采样)
-- [排障方法](开发文档-分析-排障方法)
-- [工程规则](开发文档-规范-工程规则)
+## Session 事件优先
 
-## 事件与 Shell 的关系图
+会改变 ADB/server/socket/decoder/cleanup/reconnect 事实的事件进入当前 `Session.handleEvent()`，由单一 Channel 串行归纳为 `SessionState` 与 component snapshot。新主链路不得只推全局 bus 而不更新 Session。
 
-```mermaid
-flowchart LR
-    A[UI / socket / decoder / server / shell] --> B[ScrcpyEventBus]
-    B --> C[ScrcpyEventLoop]
-    C --> D[ScrcpyEventLogger]
-    C --> E[ScrcpyEventMonitor]
-    F[AdbShellManager.execute] --> G[ShellCommandExecuted / ShellCommandFailed]
-    G --> B
-```
+`ScrcpyEventBus` 适合：
 
-## 事件系统的定位
+- USB detach、connection lost 等跨模块通知。
+- Shell/forward/file push 的观测统计。
+- 视频/音频帧、socket bytes 等可采样遥测。
+- Native 状态/错误回调和主线程投递。
 
-事件系统适合承担三件事：
+它不适合保存用户配置、拥有连接资源、决定重连预算或成为 UI 唯一真相。
 
-- 跨线程通信
-- 统一日志输出
-- 状态观测与调试
+## Bus 流转与采样
 
-它不适合直接成为业务唯一状态机。
+`ScrcpyEventLoop` 使用 unbounded Channel 串行取事件，先由 `ScrcpyEventLogger` 记录，再调用该事件类注册的 handler。`ScrcpyEventMonitor` 把 Shell、forward、文件、ADB verify、server log、socket、媒体、设备屏幕、连接和异常投影到 device monitor state。
 
-当前核心对象包括：
+- `needsSampling()` 的高频事件每 100 个记录一次，统计仍累计总量。
+- 生命周期、失败、用户动作和资源边界不采样，否则会丢失关键顺序。
+- 因 Channel 无界，生产者仍需在源头聚合高频数据；不能把每个 byte 或 pointer sample 无限制推入 bus。
+- handler 注册当前按事件 class 只保留一个函数；新增消费者前先确认是否会覆盖既有 handler。
+- monitor state 是诊断投影，断开时按 device id 清理；不反向驱动 Session。
 
-- `ScrcpyEventBus`
-- `ScrcpyEventLoop`
-- `ScrcpyEventLogger`
-- `ScrcpyEventMonitor`
+## Shell API
 
-其中 `ScrcpyEventBus` 是单例入口，内部持有 `ScrcpyEventLoop`，并维护按 `deviceId` 归档的 `DeviceMonitorState`。
+`AdbShellManager.execute(connection, command, retryOnFailure, reportToEventBus)` 在 IO dispatcher 执行命令，并按结果发布 `ShellCommandExecuted` 或 `ShellCommandFailed`。只读属性、heartbeat 等内部探测可关闭 bus 上报，避免噪音。
 
-`ScrcpyEventBus` 当前还提供：
+选择入口：
 
-- `start()`
-- `stop()`
-- `cleanup()`
-- `getDeviceState(deviceId)`
-- `clearDeviceState(deviceId)`
-- `getStateSummary(deviceId)`
+- 单次命令：`AdbConnection.executeShell()`；需要统一统计时通过 `AdbShellManager.execute()`。
+- 持续输出：`openStreamingShellStream()`，使用 delayed-ACK 流式 lane。
+- 交互终端：`openPtyShellStream()`，失败时由实现决定是否回退 raw stream。
+- scrcpy 专用 server/forward 编排仍归 `ConnectionLifecycle`，不要塞进通用 Shell manager。
 
-## 使用事件系统时的判断标准
+## 接入检查
 
-新增事件前，先判断它属于哪一类。
-
-### 适合进入事件系统的内容
-
-- 用户输入
-- 生命周期通知
-- 监控数据
-- 组件状态变化
-- 调试信号
-
-当前事件总线还承担两类 native 回调入口：
-
-- `emitStatusFromNative(...)`
-- `emitErrorFromNative(...)`
-
-### 不适合直接依赖事件系统解决的内容
-
-- 持久化配置逻辑
-- 会话唯一业务真相
-- 需要严格顺序和状态约束的核心运行时决策
-
-## 事件使用建议
-
-1. 高频事件必须考虑采样。
-2. 事件分类和日志级别应一致。
-3. 会话结束时要同步清理相关状态。
-4. 事件命名应直接表达事实，不要混入推断。
-
-实际开发里，最常见的错误是：
-
-- 把业务状态直接藏进日志字符串
-- 把监控投影误当作业务真相
-- 忘记按 `deviceId` 清理状态
-
-## 事件接入检查表
-
-新增一个事件或监控点时，建议检查：
-
-1. 这个事实是不是应该先进 `SessionEvent`
-2. 它是否只是调试或监控投影
-3. 是否需要带 `deviceId`
-4. 是否会高频触发
-5. 会话结束时是否需要清理对应状态
-
-## Shell 管理器的定位
-
-Shell 管理器是所有 shell 命令的统一入口。
-
-它的价值在于：
-
-- 降低命令执行路径分散
-- 统一记录耗时和结果
-- 让日志和监控更完整
-
-当前 `AdbShellManager.execute(...)` 会记录：
-
-- `deviceId`
-- `command`
-- `durationMs`
-- `success`
-- 输出或错误
-
-默认情况下，它会把结果推到事件系统中：
-
-- 成功时发 `ShellCommandExecuted`
-- 失败时发 `ShellCommandFailed`
-
-如果调用方希望减少噪音，可以通过参数关闭事件上报或重试。
-
-## 何时应走 Shell 管理器
-
-只要是常规 ADB shell 命令，优先都应走统一管理器，而不是在业务代码里直接拼接和执行。
-
-原因很直接：
-
-- 更容易审计
-- 更容易排障
-- 更方便统计失败率和执行时间
-
-当前已封装的常用能力包括：
-
-- `getProperty`
-- `wakeUpScreen`
-- `expandNotifications`
-- `setClipboard`
-- `killProcess`
-- `chmod`
-- `heartbeat`
-- `verifyConnection`
-
-## 开发时的推荐顺序
-
-新增一段 shell 相关功能时，建议按下面顺序处理：
-
-1. 确认这是不是通用能力
-2. 如果是通用能力，放入统一管理器
-3. 给出统一的日志和事件上报
-4. 再在具体业务中调用
-
-## 需要避免的做法
-
-- 在不同功能模块里重复写同类 shell 调用
-- shell 失败后只打字符串日志，不留下结构化结果
-- 把 shell 结果直接和 UI 状态耦死
-
-## 关键代码落点
-
-如果要修改这一层，优先关注：
-
-- `core/common/event/ScrcpyEventBus.kt`
-- `core/common/event/ScrcpyEventLoop.kt`
-- `infrastructure/adb/shell/AdbShellManager.kt`
-
-## 典型使用方式
-
-### 适合放进 Shell 管理器的命令
-
-- `getprop`
-- 输入控制
-- 状态栏命令
-- 心跳命令
-- 进程清理
-
-### 不适合直接放进业务代码的原因
-
-- 失败无法统一统计
-- 耗时无法统一采样
-- 事件和日志无法统一归档
-
-## 一句话总结
-
-事件系统解决的是通信和观测，Shell 管理器解决的是命令统一入口；两者都应该服务于运行时主链路，而不是各自再长出一套独立业务逻辑。
+- 这是会话事实、跨模块通知、遥测，还是单纯函数返回值？
+- 是否有 device/session correlation，且不会把 mDNS resolved endpoint 冒充 transport identity？
+- command 的参数是否安全引用，输出是否可能包含敏感信息或无界大文本？
+- 失败、取消和 stream close 是否只上报一次且保持取消语义？
+- 高频数据是否在源头聚合并明确采样？
+- 投影是否被误用为资源所有者或重连触发器？

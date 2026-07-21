@@ -1,38 +1,58 @@
-# scrcpy 升级记录
+# scrcpy Server 集成与升级
 
+[English](Scrcpy-Server-Integration-and-Upgrade)
 
-`scrcpy` 这次从主仓记录的 `v3.3.4-5-g247a37d` 更新到 `v4.0 / 2322868`。整体规模：`182 files changed, 5928 insertions, 3251 deletions`。
+更新日期：2026-07-22
 
-主要变化：
+## 当前基线
 
-- 从 SDL2 迁移到 SDL3
-- 新增 flex display 支持
-- 新增相机 torch/zoom 支持
-- 窗口默认锁定宽高比，并新增 `--no-window-aspect-ratio-lock`
-- 新增 `--keep-active`
-- 新增 `--background-color`，默认背景色改为深灰
-- 新增 `--render-fit`，包括 stretched 等渲染适配模式
-- 新增 `--min-size-alignment`，并优化视频尺寸对齐逻辑
-- 默认 `audio-output-buffer` 改为 `10ms`
-- 断开前显示 disconnected 图标
-- 新增快捷键：`F11` 全屏，`Mod+q` 退出
-- 修复 Meta Quest 闪烁、方形屏旋转、虚拟显示尺寸/右键开启等问题
-- 修复 rooted 设备复制粘贴、OPUS 静音导致高 CPU、颜色空间转换、Windows 参数/UTF-8 控制台、序列号带空格等问题
-- 依赖升级：platform-tools/adb `37.0.0`、FFmpeg `8.1.1`、SDL `3.4.8`、dav1d `1.5.3`
+Screen Remote 当前内置官方 scrcpy server `4.1`。`app/build.gradle.kts` 是版本、下载 URL、资产路径和 SHA-256 的唯一事实源：
 
-## 本项目客户端适配重点
+- `scrcpyServerVersion = "4.1"`
+- 资产：`app/src/main/assets/scrcpy-server.jar`
+- 构建前校验：`:app:verifyScrcpyServerVersion`
+- 明确更新任务：`:app:updateScrcpyServer`
 
-当前主工程已经把 `scrcpy-server.jar` 升级到 `4.0`，客户端侧需要同步理解这些变化：
+不在 wiki 中另外维护可能与 Gradle 漂移的 hash 副本。
 
-- 流元数据参数从旧认知里的 `send_codec_meta` 切到 `send_stream_meta`。
-- 视频流头读取需要按 `device meta`、`codec id`、`session meta` 处理，不能再按旧版 `codec + width + height` 直接读取。
-- `turn_screen_off` 不再按旧方式作为 server 参数直接处理，当前项目应在连接建立后通过控制通道发送 `SET_DISPLAY_POWER`。
-- 后续升级不能只替换 jar，需要同时核对启动参数、视频 / 音频 metadata、控制协议和客户端解析逻辑。
+## 当前客户端协议假设
 
-强相关实现关注点：
+- server 启动参数显式开启 `send_device_meta=true` 和 `send_stream_meta=true`。
+- scrcpy 根据 `accept()` 顺序分配 socket 角色，没有客户端角色握手。
+- 客户端必须严格串行建立 video、可选 audio、control 通道，不得并发。
+- 所有必需通道完整建立且 video dummy byte 就绪后，才能对上层暴露连接集合。
+- 固定长度 metadata 必须完整读取，不得假设一次 read 填满头部。
+- video 和 audio 分别协商；audio codec ID 为零时可在运行时禁用音频。
+- 协商后 codec 和分辨率是运行时事实，不回写覆盖用户偏好。
+- 关闭远程显示通过 control 消息 `SET_DISPLAY_POWER` 实现，不依赖过期 server 启动参数。
 
-- `ServerSetup`
-- metadata reader
-- `ScrcpyStream`
-- control transport
-- 连接成功后的后置动作
+## 关键实现边界
+
+| 边界 | 当前实现 |
+| --- | --- |
+| server 参数与启动 | `infrastructure/scrcpy/connection/internal/ServerSetup.kt` |
+| SCID、forward 与 socket 建链 | `infrastructure/scrcpy/connection/` |
+| video/audio metadata | `ConnectionMetadataReader.kt` 与 `infrastructure/scrcpy/stream/` |
+| control protocol | `infrastructure/scrcpy/protocol/ScrcpyProtocol.kt` |
+| control 写入 | `infrastructure/scrcpy/controller/ScrcpyControllerTransport.kt` |
+| server 资产与校验 | `app/build.gradle.kts` |
+
+## 升级流程
+
+1. 先审阅上游 server 协议变化，不以桌面客户端 UI 变化替代协议审查。
+2. 同步修改 `scrcpyServerVersion`、SHA-256 和客户端协议实现。
+3. 运行 `./gradlew :app:updateScrcpyServer`，由构建任务下载与校验资产。
+4. 核对 server 启动参数、socket 数量与顺序、dummy byte、metadata、packet 格式和 control 消息。
+5. 运行协议与 socket 顺序测试，再运行完整单元测试与 debug 构建。
+6. 在 USB、TCP 和 Wireless Debugging 至少一个真机链路上验证启动、视频、可选音频、control 和清理。
+
+## 回归锚点
+
+```bash
+./gradlew testDebugUnitTest --tests '*ConnectionSocketOrderTest'
+./gradlew testDebugUnitTest --tests '*ScrcpyStreamProtocolTest'
+./gradlew :app:verifyScrcpyServerVersion
+./gradlew assembleDebug
+```
+
+当 server 接口、metadata 或 control 协议变化时，还必须增加或更新对应的定向测试。

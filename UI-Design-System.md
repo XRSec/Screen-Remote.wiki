@@ -87,8 +87,8 @@ Compact density is an explicit current choice: Settings items and Edit Session f
 
 - Home session cards: `120.dp` high, `12.dp` corner, `2.dp` shadow, `16.dp` page horizontal padding, and `16.dp` card spacing. Colored cards express Home identity and do not replace theme semantic colors.
 - Settings and Edit Session: use `DialogPage`, `SectionCard`, and shared rows. Settings cards and sections inside Edit Session both use `12.dp`; form rows remain `40.dp`.
-- Management: ordinary and top cards use `SessionManagementCardShape` (`12.dp`). Search and action controls use `SessionManagementControlHeight` (`38.dp`) and `SessionManagementControlShape` (`18.dp`). Status badges and pills are exempt from this corner rule.
-- Shadows distinguish hierarchy rather than decorate: Settings cards normally use `0.5.dp`, management cards `1.dp`, Home session cards `2.dp`, and overlays such as the drawer may use more.
+- Management: the shared page frame occupies `98%` of the window width; its detail content occupies `95%` of the window and shares the top row inside that frame. The frame clips its bottom corners to `12.dp`. Ordinary and top cards use `SessionManagementCardShape` (`12.dp`). Search and action controls use `SessionManagementControlHeight` (`38.dp`) and `SessionManagementControlShape` (`18.dp`). Status badges and pills are exempt from this corner rule.
+- Shadows distinguish hierarchy rather than decorate: Settings cards normally use `0.5.dp`, ordinary management cards are flat (`0.dp`) inside the shared frame, Home session cards use `2.dp`, and overlays such as the drawer may use more.
 
 ### Terminal exception
 

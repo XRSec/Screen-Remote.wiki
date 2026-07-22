@@ -2,13 +2,13 @@
 
 [中文](开发文档-概览-构建与入口)
 
-Last updated: 2026-07-22
+Last updated: 2026-07-23
 
 ## Current build baseline
 
 | Item | Current value | Source of truth |
 | --- | --- | --- |
-| Gradle | `9.6.1` | `gradle/wrapper/gradle-wrapper.properties` |
+| Gradle | `9.5.0` | `gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | `9.3.0` | `gradle/libs.versions.toml` |
 | Kotlin | `2.4.10` | `gradle/libs.versions.toml` |
 | Java/Kotlin target | `21` | `app/build.gradle.kts` |

@@ -87,8 +87,8 @@
 
 - 首页会话卡片：高度 `120.dp`、圆角 `12.dp`、阴影 `2.dp`、页面水平 padding `16.dp`、卡片间距 `16.dp`。彩色卡片是首页身份表达，不替换主题语义色。
 - 设置与编辑会话：使用 `DialogPage`、`SectionCard` 和共享 row；设置 card 与编辑会话内部 section 均为 `12.dp`，表单行保持 `40.dp`。
-- 管理功能：普通 card 和顶部 card 使用 `SessionManagementCardShape`（`12.dp`）；搜索与操作控件使用 `SessionManagementControlHeight`（`38.dp`）和 `SessionManagementControlShape`（`18.dp`）。状态 badge 和胶囊不受此圆角约束。
-- 阴影用于区分层级而非装饰：设置 card 通常为 `0.5.dp`，管理 card 通常为 `1.dp`，首页会话卡片为 `2.dp`，drawer 等覆盖层可以更高。
+- 管理功能：共享页面框架占窗口宽度 `98%`，detail 内容占窗口宽度 `95%`，并与 top row 一起位于该框架内；框架底部圆角裁剪为 `12.dp`。普通 card 和顶部 card 使用 `SessionManagementCardShape`（`12.dp`）；搜索与操作控件使用 `SessionManagementControlHeight`（`38.dp`）和 `SessionManagementControlShape`（`18.dp`）。状态 badge 和胶囊不受此圆角约束。
+- 阴影用于区分层级而非装饰：设置 card 通常为 `0.5.dp`，共享框架内的普通管理 card 为扁平 `0.dp`，首页会话卡片为 `2.dp`，drawer 等覆盖层可以更高。
 
 ### 终端例外
 

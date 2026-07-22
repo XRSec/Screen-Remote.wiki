@@ -36,7 +36,7 @@ Browse directories and upload, download, copy, move, or delete files.
 
 ## Application management
 
-List and inspect apps, launch or uninstall them, clear data, and export APKs.
+List and inspect apps, launch or uninstall them, clear data, and export APKs. The options menu can filter user/system and enabled/disabled apps, show package names only, and sort by title, enabled state, or size. Select the active sort again to reverse its direction.
 
 ## Process management
 
@@ -50,7 +50,7 @@ Starting a new configuration replaces the previous relay and its ADB forwards. T
 
 ## Command execution
 
-Run common shell commands, collect system information, and investigate services or processes.
+Run common shell commands, collect system information, and investigate services or processes. The terminal starts in `/sdcard`, keeps command history for the current management-page visit, and separates completed commands visually. Use Tab or Complete for case-insensitive command/path completion; repeat it to cycle candidates. `Ctrl+C` interrupts the active command. Full-screen terminal programs such as `vi`, `less`, `screen`, and `tmux` are not supported by this raw shell.
 
 ## Prefer management when
 

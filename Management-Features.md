@@ -28,9 +28,11 @@ Management provides device-operation capabilities after ADB is established. It d
 ## Data and performance
 
 - Device information is a `DeviceDashboardSnapshot` aggregated from multiple commands; loading and error are part of the snapshot.
-- Entering management starts two independent warm-ups: the `/sdcard` file snapshot and the application-data pipeline. Opening Files or Apps reuses the ready snapshot instead of starting the first ADB request during composition.
-- The application pipeline publishes user apps first, then the complete inventory and APK sizes, then details and cached/helper presentations. One pipeline mutex serializes refreshes, per-package mutexes deduplicate detail loads, and a cache revision drives Compose projections without performing ADB IO while filtering.
-- File snapshots are cached per directory. Manual or section refresh bypasses the cache for only that section; refresh tokens are not shared across Files, Apps, Process, and PortForward.
+- As soon as the management connection is ready, `SessionManagementDataProvider` starts three session-scoped warm-ups in parallel: the device dashboard, the `/sdcard` file snapshot, and the default application-data request. The screen reuses those results instead of starting its first ADB request during composition. Each source is single-flight, and a failed request may be retried.
+- The device helper queries application attributes in batches using user/system, enabled/disabled, and field parameters; icons use a separate helper request. Only the current filter set is queried, with no per-app `pm path`, `dumpsys package`, or `stat` calls. Filter results, details, and icons remain cached for the management-page scope and are cleared when that scope exits.
+- The home summary uses one generic helper batch to collect multiple read-only sources without adding a dedicated helper API for every infrequent command. Each query and application field returns its value or an English error independently, so one failed item never aborts the batch.
+- Every helper call uses one guard shell and a stable remote path on the target device. A missing remote JAR returns `DADB_HELPER_MISSING`; otherwise the shell enters the helper through `invoke <version> <request...>`. A version mismatch returns `DADB_HELPER_VERSION_MISMATCH`. The app overwrites the JAR only for these two states, then retries the original request once. Any helper protocol or behavior change must bump the helper version.
+- The prefetched `/sdcard` file snapshot is consumed once when Files first opens; later path loads read the requested directory again rather than retaining an unbounded per-directory cache. Manual or section refresh bypasses the ready state for only that section; refresh tokens are not shared across Files, Apps, Process, and PortForward.
 - App and file state is scoped to the selected session and released when the management screen is disposed; a cache key or completed background task must not leak across sessions or devices.
 - Dynamic process, storage, and network data uses an explicit refresh token or trigger and must not execute unbounded commands on Compose recomposition.
 - Lists are virtualized. Large results are parsed off the UI thread and committed as stable models.
@@ -39,6 +41,8 @@ Management provides device-operation capabilities after ADB is established. It d
 ## Interactive terminal
 
 - The command page owns one reconnecting raw shell with keepalive, an unbounded de-duplicated history for the current management-screen lifetime, and explicit clear/close behavior. Up/down keys or controls navigate history.
+- A new shell starts in `/sdcard`. Tab or the Complete control requests case-insensitive command/path completion; repeated completion cycles candidates, and a unique directory match advances to its children.
+- Each submitted command appends a private completion marker carrying its exit status. The marker is buffered across fragmented reads, hidden from output, and rendered as a separator between commands.
 - The toolbar and physical keyboard can send `Ctrl+C`. Full-screen interactive programs such as `vi`, `nano`, `less`, `screen`, and `tmux` are blocked because the raw shell does not provide their required terminal model; non-interactive and streaming commands such as `cat`, `grep`, `sed`, and `tail -f` remain allowed.
 - ANSI control sequences are removed. Output uses a fixed dark terminal palette, semantic success/warning/error tones, token highlighting, and the final `grep`/`rg` pattern for match highlighting; these colors are presentation only and are not parsed as command state.
 
@@ -54,5 +58,6 @@ Management provides device-operation capabilities after ADB is established. It d
 - `SessionManagementAppSizeTest`, `SessionManagementFileTypeTest`, `SessionManagementFileCopyTest`.
 - `SessionManagementNetworkInfoTest`, `SessionManagementProcessSearchTest`.
 - `SessionManagementPortForwardSupportTest`.
-- `SessionManagementTerminalHighlightTest`: semantic output, grep matches, unsupported interactive commands, and session-lifetime history.
+- `SessionManagementAppSortTest`: repeated sort selection toggles direction; title, size, and enabled-state comparators honor ascending/descending order.
+- `SessionManagementTerminalHighlightTest`: semantic output, grep matches, hidden command markers/separators, completion, unsupported interactive commands, and session-lifetime history.
 - Device coverage for permission refusal, command failure, mid-operation disconnect, large directories/app lists, cancelled dangerous actions, and Android/ROM command differences.

@@ -27,6 +27,8 @@ The control socket uses blocking reads without a timeout, with sending and devic
 - Game-mode decoder output polling has a short wait window but does not intentionally drop decoded output.
 - Decode and render counters separately track MediaCodec output and Surface submission.
 - Repeated switches to the same Surface object are deduplicated so Compose recomposition does not repeat `setOutputSurface()`.
+- Both `SurfaceView` and `TextureView` use the same click-gesture tracker. A handled, single-pointer gesture that remains within Android touch slop calls `performClick()` for accessibility; movement, cancellation, and multi-pointer gestures remain remote touch input and do not become clicks.
+- Controller/remote orientation and aspect-ratio decisions use the actual Compose window container size, including multi-window changes, instead of configuration `screenWidthDp`/`screenHeightDp`.
 - Surface recreation is a rendering lifecycle concern and does not automatically trigger ADB or full scrcpy reconnection. Real decoder failures enter recovery through `SessionEvent`.
 
 ## Performance overlay
@@ -62,5 +64,6 @@ The menu normally sits above the ball with a `16dp` gap. When room is insufficie
 - `TouchTransportTimingTest`: MOVE throttling and minimum hold duration.
 - `FloatingMenuEdgeSnapTest`: four edges, safe insets, 2/5 visibility, menu gap, and orientation differences.
 - Device multi-touch: two or more fingers retain identity and the last MOVE before UP.
+- Accessibility: a stationary handled tap invokes `performClick()` once on both video view types, while drag and multi-touch do not.
 - Rotation matrix: controller and remote portrait/landscape combinations keep the ball and overlay in controller coordinates.
 - Performance setting: off by default, enable without reconnect, disappear immediately when disabled.

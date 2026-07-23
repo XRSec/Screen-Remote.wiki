@@ -2,7 +2,7 @@
 
 [中文](开发文档-dadb-集成说明)
 
-Last updated: 2026-07-22
+Last updated: 2026-07-23
 
 ## Current integration
 
@@ -36,6 +36,9 @@ Screen Remote uses the local dadb `2.0.0` included build through `includeBuild("
 - `_adb-tls-pairing._tcp` and `_adb-tls-connect._tcp` mDNS discovery with continuous `StateFlow` state.
 - ADB identity, TLS storage, and runtime files under an app-private root.
 - `DadbSession` routing: a logical network session owns a compatibility-first primary connection plus one shared/retryable delayed-ACK streaming connection; exclusive USB maps both routes to one transport.
+- Streaming shell negotiation uses `shell_v2` when the peer accepts it and falls back to legacy `shell:` when the feature is absent or the advertised service is rejected. A rejection is remembered for that connection. Legacy output merges stderr into stdout and synthesizes exit code `0` at EOF because the protocol carries no separate stderr or exit status; PTY shell still requires `shell_v2`.
+- The bundled helper exposes structured application metadata and icons, directory listings, process snapshots, remote text injection, and a request-driven JPEG screenshot stream with `DisplaySurface` and `SurfaceControl` capture backends.
+- `dadb-android` now targets Android API 21 at both the library and native build boundary. Platform compatibility helpers avoid newer Java filesystem/concurrency APIs where older Android runtimes do not provide them.
 - Explicit operation results such as `SyncResult`, `InstallResult`, and `UninstallResult`; the app must not treat failure as success.
 
 These capabilities have current implementation evidence in both the library and app. One-off upstream commit-comparison records from the old page are intentionally not retained.

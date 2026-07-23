@@ -22,6 +22,8 @@ Game mode adds a global `5ms` minimum MOVE interval and ensures the target obser
 
 The control socket uses blocking reads without a timeout, with sending and device-message reception in separate execution domains. Idle keepalive and non-droppable messages such as clipboard must share the same ordering model as MOVE coalescing.
 
+While a remote session is connected, Activity hardware volume-key events are also forwarded to the target. Odd-numbered presses are consumed locally; every second press is forwarded to the target and also passed through so the controller device can still change its own volume. The handler is removed when the screen is disposed or no longer connected. Compatibility mode routes the same keys through ADB input instead of the control socket.
+
 ## Video and Surface
 
 - Game-mode decoder output polling has a short wait window but does not intentionally drop decoded output.
@@ -29,6 +31,7 @@ The control socket uses blocking reads without a timeout, with sending and devic
 - Repeated switches to the same Surface object are deduplicated so Compose recomposition does not repeat `setOutputSurface()`.
 - Both `SurfaceView` and `TextureView` use the same click-gesture tracker. A handled, single-pointer gesture that remains within Android touch slop calls `performClick()` for accessibility; movement, cancellation, and multi-pointer gestures remain remote touch input and do not become clicks.
 - Controller/remote orientation and aspect-ratio decisions use the actual Compose window container size, including multi-window changes, instead of configuration `screenWidthDp`/`screenHeightDp`.
+- Rotation policy is explicit: Local sets `SCREEN_ORIENTATION_UNSPECIFIED`; Target follows the remote frame with portrait or sensor-landscape restrictions.
 - Surface recreation is a rendering lifecycle concern and does not automatically trigger ADB or full scrcpy reconnection. Real decoder failures enter recovery through `SessionEvent`.
 
 ## Performance overlay
@@ -62,6 +65,7 @@ The menu normally sits above the ball with a `16dp` gap. When room is insufficie
 ## Regression anchors
 
 - `TouchTransportTimingTest`: MOVE throttling and minimum hold duration.
+- `RemoteScreenOrientationTest`: Local/Target activity-orientation policy.
 - `FloatingMenuEdgeSnapTest`: four edges, safe insets, 2/5 visibility, menu gap, and orientation differences.
 - Device multi-touch: two or more fingers retain identity and the last MOVE before UP.
 - Accessibility: a stationary handled tap invokes `performClick()` once on both video view types, while drag and multi-touch do not.

@@ -18,6 +18,7 @@ Last updated: 2026-07-23
 | CMake | `4.1.2` | Build scripts in the app and `external/dadb/dadb-android`. |
 | C++ | `C++17` | `app/build.gradle.kts` |
 | scrcpy server | `4.1` with pinned SHA-256 | `app/build.gradle.kts` |
+| Telemetry endpoint | `TELEMETRY_BASE_URL` Gradle property embedded in `BuildConfig` | `gradle.properties`, `app/build.gradle.kts` |
 
 Version numbers on this page are read from current build files, never inferred from old wiki text.
 
@@ -59,12 +60,12 @@ Both should identify the same Android SDK. Local SDK paths are developer-environ
 
 | Entry point | Responsibility |
 | --- | --- |
-| `app/ScreenRemoteApp.kt` | Initializes logging, settings observation, haptics, local decoder cache, dadb runtime root, ADB connection management, and mDNS discovery. |
-| `app/MainActivity.kt` | Configures edge-to-edge, theme, and language and hosts `MainScreen` plus the optional debug-log overlay. |
+| `app/ScreenRemoteApp.kt` | Initializes logging and the telemetry journal, settings observation, haptics, local decoder cache, dadb runtime root, ADB connection management, and mDNS discovery. |
+| `app/MainActivity.kt` | Configures edge-to-edge, theme, and language, accepts browsable `screen-remote://` Intents in `singleTask` mode, and hosts `MainScreen` plus the optional debug-log overlay. |
 | `feature/session/ui/MainScreen.kt` | Top-level Compose routing for session/action tabs, settings pages, management pages, and remote display. |
 | `service/ScrcpyForegroundService.kt` | Coordinates an active remote session with Android foreground lifetime. |
 
-`AndroidManifest.xml` registers `ScreenRemoteApp`, `MainActivity`, `ScrcpyForegroundService`, and `FileProvider` and declares the current platform capabilities for networking, foreground services, USB Host, overlays, and related behavior.
+`AndroidManifest.xml` registers `ScreenRemoteApp`, `MainActivity`, `ScrcpyForegroundService`, and `FileProvider` and declares the current platform capabilities for networking, foreground services, USB Host, overlays, and related behavior. The debug manifest additionally registers a read-only diagnostics provider protected by `android.permission.DUMP`; it is not packaged in release builds.
 
 ## What a successful build proves
 

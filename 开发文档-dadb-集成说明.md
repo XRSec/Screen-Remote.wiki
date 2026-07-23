@@ -2,7 +2,7 @@
 
 [English](Dadb-Integration-Boundary)
 
-更新日期：2026-07-22
+更新日期：2026-07-23
 
 ## 当前集成方式
 
@@ -36,6 +36,9 @@ Screen Remote 通过 `Screen-Remote/settings.gradle.kts` 中的 `includeBuild(".
 - `_adb-tls-pairing._tcp` 与 `_adb-tls-connect._tcp` mDNS 发现，包括持续 `StateFlow` 状态。
 - app 私有目录下的 ADB 身份、TLS 存储和 runtime 文件。
 - `DadbSession` 路由：一个逻辑网络 session 同时拥有兼容优先的主连接和一条共享、可重试的 delayed-ACK 流式连接；独占 USB 则把两种 route 映射到同一 transport。
+- 流式 shell 协商在对端接受时使用 `shell_v2`；对端不支持该 feature，或声明支持却拒绝打开服务时，自动降级到旧版 `shell:`，并在本连接内记住拒绝。旧版协议会把 stderr 合并到 stdout，且不携带退出状态，因此 EOF 时合成退出码 `0`；PTY shell 仍要求 `shell_v2`。
+- 内置 helper 提供结构化应用信息与图标、目录列表、进程快照、远端文本注入，以及按请求输出 JPEG 帧的截图流；截图后端包括 `DisplaySurface` 与 `SurfaceControl`。
+- `dadb-android` 的库与 native 构建边界现统一支持 Android API 21；平台兼容 helper 会避开旧 Android runtime 不具备的新 Java 文件系统与并发 API。
 - `SyncResult`、`InstallResult`、`UninstallResult` 等显式操作结果；主工程不得把 failure 当成成功。
 
 这些是库和主工程当前都有实现证据的能力，不保留旧页中的一次性上游 commit 对比记录。

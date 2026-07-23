@@ -13,7 +13,9 @@ flowchart TD
     C --> D["Session"]
     D --> E["ConnectionLifecycle.connect"]
     E --> F["ADB candidate race and verification"]
-    F --> G["Clean old scrcpy resources"]
+    F --> M{"Compatibility mode?"}
+    M -->|Yes| N["ADB screenshot stream and ADB input"]
+    M -->|No| G["Clean old scrcpy resources"]
     G --> H["Prepare tunnel and push server"]
     H --> I["Start scrcpy server"]
     I --> J["Connect video → optional audio → control"]
@@ -35,6 +37,8 @@ flowchart TD
 8. The client validates the dummy byte on the video socket and fully reads device and media metadata. Audio codec id `0` lets the server explicitly disable audio.
 9. Video and audio streams are created. The final negotiated result controls health monitoring, after which the client starts decoders, rendering, audio playback, and the controller.
 
+Compatibility mode branches after ADB verification. It skips SCID, tunnel, scrcpy-server, sockets, metadata, MediaCodec, audio, and the scrcpy control channel. `CompatibilityModeController` opens the bundled dadb helper's JPEG screenshot stream, publishes the source dimensions and latest frame, and serializes ADB input commands for taps, swipes, keys, and text. Capture startup and interruption retry up to three consecutive failures with bounded delay; stopping closes the helper stream and capture job.
+
 ## Socket order is an invariant
 
 The scrcpy server assigns roles by `accept()` order, so the client must use:
@@ -52,6 +56,7 @@ The sockets must never be connected concurrently. After video connects, the clie
 - Server started: the remote process is ready for socket setup.
 - `SessionState.Connected`: all required sockets are connected and the video dummy byte is confirmed.
 - Media usable: metadata must also succeed, streams must exist, and the corresponding decoder must start.
+- Compatibility frame usable: ADB is connected and the first helper screenshot has arrived. `SessionState.Connected` alone does not remove the loading overlay in this mode.
 
 Do not collapse these phases into one `connected` boolean. Management features may require only ADB; the remote screen requires the full scrcpy and media path.
 
@@ -60,6 +65,7 @@ Do not collapse these phases into one `connected` boolean. Management features m
 - User exit follows explicit cleanup: cancel pending reconnection, move the session to `Idle`, stop media and monitoring, disconnect scrcpy resources, and stop the session.
 - A failed connection attempt cleans resources it has already created. Coroutine cancellation preserves cancellation semantics while completing necessary cleanup in a non-cancellable region.
 - Transport, socket, or decoder failures may request reconnection. Events enter one session serially to prevent duplicate reconnect jobs.
+- A fixed decoder size failure or server capture/encoding failure publishes a user-confirmation request instead of silently changing configuration. Approved recovery reconnects the current run through `1920 → 1080 → 720`, with at most three attempts and without persisting `maxSize`; automatic reconnect pauses while confirmation is pending.
 - `ConnectionLifecycle.disconnect()` stops monitoring, closes sockets and the shell stream, removes a forward when present, terminates the server for the current SCID, and clears the active connection snapshot.
 - A healthy ADB connection may remain cached by the ADB layer. The ADB layer validates and removes failed connections; scrcpy cleanup does not automatically destroy the transport.
 
@@ -73,6 +79,7 @@ Do not collapse these phases into one `connected` boolean. Management features m
 | Socket order and dummy byte | `infrastructure/scrcpy/connection/ConnectionSocketManager.kt` |
 | Metadata and stream creation | `infrastructure/scrcpy/connection/ConnectionMetadataReader.kt` |
 | Event reduction | `infrastructure/scrcpy/session/internal/SessionRuntimeEvents.kt` |
+| Compatibility capture and ADB input | `infrastructure/scrcpy/client/CompatibilityModeController.kt` |
 
 ## Regression anchors
 
@@ -81,3 +88,5 @@ Do not collapse these phases into one `connected` boolean. Management features m
 - `ConnectionFailureClassifierTest`: closure signals and error classification.
 - `ScrcpyStreamProtocolTest` and `ScrcpyAudioPacketTest`: media protocol boundaries.
 - `SessionCodecFallbackTest`: codec fallback for the current run.
+- `CompatibilityCaptureSettingsTest`, `RemoteConnectionOverlayStateTest`: compatibility capture policy and first-frame readiness.
+- `VideoCaptureRecoveryPolicyTest`: user-confirmed temporary size tiers.

@@ -15,6 +15,13 @@ This page defines data and interaction constraints for `VerticalOptionPicker` in
 
 Enabling game mode disables full screen and normalizes size, video bitrate, and FPS to game presets. Empty values default to 720, 2M, and 60 respectively. A bitrate below the game range also normalizes to 2M, while an in-range value selects the nearest preset. `normalizeGameVideoSettings()` owns the rule; UI must not duplicate it.
 
+## Compatibility and rotation modes
+
+- Compatibility mode replaces scrcpy video/control with low-frame-rate ADB JPEG screenshots and ADB input. It is mutually exclusive with game mode and disables full screen, hardware decoding, ADB forwarding, audio, automatic clipboard synchronization, screen-off/cleanup-dependent controls, virtual display, and other scrcpy-only options.
+- Maximum size keeps the scrcpy long-edge rule. Compatibility JPEG quality is selected automatically: 55 at 720, 60 at 1080, 65 above 1080, and 70 for Original; custom values are capped at 8192 for the helper.
+- Rotation is an explicit Local/Target choice. Local removes the activity orientation restriction and lets this device rotate; Target restricts the activity to follow the target frame orientation.
+- Power off on close requires cleanup on disconnect. The launch command forces `power_off_on_close=false` when cleanup is disabled.
+
 ## Custom values
 
 - Selecting Custom opens a numeric editor; only a positive integer can be confirmed.
@@ -37,5 +44,6 @@ Enabling game mode disables full screen and normalizes size, video bitrate, and 
 - Custom confirm, cancel, empty state, and K/M units are covered.
 - Edge dragging does not jitter, adjacent borders are hidden at rest, and the outer page does not scroll during drag.
 - Game-rule changes update `GAME_*_OPTIONS`, UI presets, and `SessionDialogGameVideoSettingsTest` together.
+- Compatibility normalization remains covered by `SessionDialogCompatibilityModeTest` and `CompatibilityCaptureSettingsTest`; rotation policy remains covered by `RemoteScreenOrientationTest`.
 
 > Dimensions and gesture values are facts of the current UI implementation. If these constants change, update this page and visual regression in the same change.

@@ -12,7 +12,8 @@ Settings contains app-wide preferences and maintenance tools. Session-specific o
 - **Floating Ball Haptic Feedback**: controls vibration for floating-ball gestures and buttons; it does not show or hide the ball.
 - **Show FPS & Network Rates**: shows decoded/rendered FPS, video bitrate, and app network transmit/receive rates during scrcpy sessions. It is off by default and takes effect without reconnecting.
 - **Language**: follow the system language, use Chinese, or use English.
-- **About**: view version, project, and support information.
+- **About**: view version, project, support information, update controls, and telemetry diagnostics.
+- **Telemetry Diagnostics**: currently enabled by default. At app startup it sends the previous day's available app logs to the configured service, or a ping when no upload is needed. The service receives the request IP, and logs may contain connection addresses or other diagnostics; screenshots and remote video are not uploaded. Turn it off at any time on the About page. Re-enabling shows a confirmation.
 
 ## ADB management
 
@@ -26,6 +27,8 @@ Settings contains app-wide preferences and maintenance tools. Session-specific o
 - Event, audio, video, control, shell, and management detail switches are for focused troubleshooting and are available only when activity logging is enabled.
 - **Log Management**: view, export, or delete individual log files.
 - **Clear Logs**: removes current app logs.
+
+Clearing visible activity logs does not describe or control the separate normalized telemetry journal; use the About-page telemetry switch to stop future journal collection and requests.
 
 Detailed stream logging can be noisy. Enable only the category needed to reproduce a problem, then turn it off after collecting the evidence.
 

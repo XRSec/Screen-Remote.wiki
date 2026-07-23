@@ -43,13 +43,13 @@ The audio header is a 4-byte codec id. `0` means the server explicitly disabled 
 
 ## Video runtime
 
-- H.264 parses SPS/PPS; H.265 supports combined or split CSD; VP8/VP9 support no-CSD startup.
+- Each scrcpy codec-config packet is parsed independently. H.264 and H.265 extract every Annex-B NAL in that packet and require the needed SPS/PPS or VPS/SPS/PPS; VP8/VP9 support no-CSD startup. The client no longer aggregates unrelated packets in a fixed NAL buffer.
 - scrcpy PTS values go directly to MediaCodec in microseconds.
 - Decoder candidates must pass creation, size preflight, configure, and start. Failed candidates are rejected only for the current session.
-- Runtime decoder fallback retains the current configuration and the complete GOP beginning at the latest key frame. After the replacement decoder is configured, packets are replayed with their original PTS before live input resumes, avoiding an unconditional wait for the next remote key frame. The cache has a `16 MiB` total byte limit; an oversized or incomplete GOP is discarded as a unit and fallback waits for the next key frame instead of evicting its configuration or key-frame anchor and replaying an undecodable tail.
+- Runtime decoder fallback retains the current configuration and the complete GOP beginning at the latest key frame. After the replacement decoder is configured, packets are replayed with their original PTS before live input resumes, avoiding an unconditional wait for the next remote key frame. Packet and bootstrap-cache ceilings now scale with the app heap: each is at least `4 MiB`, the packet ceiling is at most `32 MiB`, and the bootstrap cache is at most `16 MiB`. On a `48 MiB` heap both are `6 MiB`. An oversized or incomplete GOP is discarded as a unit.
 - Configuration packets and key frames are critical input. If MediaCodec has no input buffer on the first attempt, existing output is drained before one longer retry. Ordinary frames retain the short timeout so input backpressure does not grow remote-control latency.
 - On Android 11+, a decoder declaring support may receive `KEY_LOW_LATENCY`; this bonus never replaces format, size, and real startup validation.
-- If size is unsupported and a smaller recommendation exists, the current run may reconnect with a bounded temporary `maxSize` reduction. It is not persisted.
+- If a fixed decoder rejects the negotiated size, or scrcpy reports a capture/encoding size failure, automatic reconnect pauses and the UI asks before applying a temporary `maxSize`. Approval follows visible tiers `1920 → 1080 → 720`, allows at most three recovery attempts, and never persists the override.
 - Repeated switches to the same Surface are deduplicated. A Surface failure is not automatically a connection failure.
 - GOP replay applies only to a real MediaCodec rebuild within the same video stream. Normal `SurfaceView`, full-screen `TextureView`, and dummy-Surface transitions do not trigger it, and the path does not add a persistent texture or EGL forwarding layer.
 
@@ -73,7 +73,7 @@ The audio header is a 4-byte codec id. `0` means the server explicitly disabled 
 - `CodecCatalogTest`, `CodecSelectorTest`: catalog, intersection, and ranking.
 - `CodecRemoteDetectionTest`, `ServerCodecResolutionTest`: remote detection and launch parameters.
 - `VideoCodecHeaderTest`, `ScrcpyStreamProtocolTest`: header and packet boundaries.
-- `VideoDecoderSizePolicyTest`, `VideoPacketCodecModeTest`, `VideoPresentationTimestampTest`, `VideoDecoderBootstrapCacheTest`: video runtime, PTS, and complete-GOP cache boundaries.
+- `VideoDecoderSizePolicyTest`, `VideoCaptureRecoveryPolicyTest`, `VideoPacketCodecModeTest`, `VideoPresentationTimestampTest`, `VideoDecoderBootstrapCacheTest`, `VideoMemoryPolicyTest`: video runtime, recovery, PTS, and memory/cache boundaries.
 - `AudioDecoderBootstrapperTest`, `AudioStreamHeaderTest`, `ScrcpyAudioPacketTest`: audio runtime.
 - `SessionCodecFallbackTest`: current-session fallback and persistence boundary.
 

@@ -21,6 +21,7 @@ Management provides device-operation capabilities after ADB is established. It d
 ## Connection ownership
 
 - Pages reuse or create an exact transport-identity connection through `AdbConnectionManager`.
+- `screen-remote://session/{selector}/manage/{section}` may connect a saved session or a transient TCP endpoint and open one of the seven sections. File URLs may select an initial path; command URLs only prefill text and never execute it.
 - One-shot work uses `AdbConnection.executeShell()` or `AdbShellManager`; continuous output uses streaming or PTY APIs rather than polling to imitate a terminal.
 - Leaving the page currently retains an ADB connection protected by the foreground service; it does not imply automatic disconnect. A product change must implement this explicitly at entry and exit.
 - scrcpy and management no longer switch based on a delayed-ACK product profile. One network connection assigns work between primary and streaming lanes.
@@ -32,6 +33,7 @@ Management provides device-operation capabilities after ADB is established. It d
 - The device helper queries application attributes in batches using user/system, enabled/disabled, and field parameters; icons use a separate helper request. Only the current filter set is queried, with no per-app `pm path`, `dumpsys package`, or `stat` calls. Filter results, details, and icons remain cached for the management-page scope and are cleared when that scope exits.
 - The home summary uses one generic helper batch to collect multiple read-only sources without adding a dedicated helper API for every infrequent command. Each query and application field returns its value or an English error independently, so one failed item never aborts the batch.
 - Every helper call uses one guard shell and a stable remote path on the target device. A missing remote JAR returns `DADB_HELPER_MISSING`; otherwise the shell enters the helper through `invoke <version> <request...>`. A version mismatch returns `DADB_HELPER_VERSION_MISMATCH`. The app overwrites the JAR only for these two states, then retries the original request once. Any helper protocol or behavior change must bump the helper version.
+- File directory listings and process snapshots now use structured dadb-helper responses instead of parsing device-dependent `find`/`ls`/`ps` text in the app. The same bundled helper asset also provides compatibility screenshots and non-ASCII text injection.
 - The prefetched `/sdcard` file snapshot is consumed once when Files first opens; later path loads read the requested directory again rather than retaining an unbounded per-directory cache. Manual or section refresh bypasses the ready state for only that section; refresh tokens are not shared across Files, Apps, Process, and PortForward.
 - App and file state is scoped to the selected session and released when the management screen is disposed; a cache key or completed background task must not leak across sessions or devices.
 - Dynamic process, storage, and network data uses an explicit refresh token or trigger and must not execute unbounded commands on Compose recomposition.
@@ -45,6 +47,7 @@ Management provides device-operation capabilities after ADB is established. It d
 - Each submitted command appends a private completion marker carrying its exit status. The marker is buffered across fragmented reads, hidden from output, and rendered as a separator between commands.
 - The toolbar and physical keyboard can send `Ctrl+C`. Full-screen interactive programs such as `vi`, `nano`, `less`, `screen`, and `tmux` are blocked because the raw shell does not provide their required terminal model; non-interactive and streaming commands such as `cat`, `grep`, `sed`, and `tail -f` remain allowed.
 - ANSI control sequences are removed. Output uses a fixed dark terminal palette, semantic success/warning/error tones, token highlighting, and the final `grep`/`rg` pattern for match highlighting; these colors are presentation only and are not parsed as command state.
+- PTY output normalizes CRLF, including a `\r` and `\n` split across packets, while a standalone carriage return still replaces the current line.
 
 ## Safety and failure
 

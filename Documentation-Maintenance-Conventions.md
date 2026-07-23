@@ -58,8 +58,8 @@ Synchronize the Chinese and English wiki pages when:
 
 ## README conventions
 
-- The repository README links directly to the GitHub Wiki.
-- `docs/` no longer contains maintained technical Markdown; it may retain assets such as screenshots.
+- Root `README.md` and `README_CN.md` are limited to the project introduction, interface previews, and direct GitHub Wiki navigation; they do not carry detailed technical or user documentation.
+- The outer-root `docs/` directory contains media assets only, such as screenshots. Do not create or maintain Markdown there; project, contribution, release, user, developer, and protocol documentation all belong in the wiki.
 - The wiki contains a complete technical index so maintained knowledge is discoverable.
 
 ## Deduplication

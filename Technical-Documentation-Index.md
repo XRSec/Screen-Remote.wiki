@@ -28,6 +28,7 @@ This page lists only canonical technical pages that have completed code verifica
 ## ADB, connection, and session configuration
 
 - [Subsystem Integration Guide](Subsystem-Integration-Guide): stable entry by ownership and change type.
+- [URL Scheme Automation](URL-Scheme-Automation-EN): external navigation, session selection, transient overrides, management targets, settings actions, validation, and debug diagnostics.
 - [ADB, USB, and Wireless](ADB-USB-and-Wireless): transport identity, TCP/TLS, USB detach, mDNS, and troubleshooting split.
 - [ADB Connection Lifecycle](ADB-Connection-Lifecycle): registry, primary/streaming lanes, foreground heartbeat, and the scrcpy health boundary.
 - [Device Pairing and Wireless Debugging](Device-Pairing-and-Wireless-Debugging): pairing/connect phases, mDNS state, and failure stages.

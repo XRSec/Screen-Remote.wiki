@@ -15,7 +15,7 @@ Screen Remote accepts navigation, session, device-management, and settings actio
 
 | Purpose | URL form |
 | --- | --- |
-| Sessions / actions page | `screen-remote://open/sessions`, `screen-remote://open/actions` |
+| Sessions page | `screen-remote://open/sessions` |
 | Settings page | `screen-remote://open/settings[/about|appearance|language|logs|groups|adb-keys|backup]` |
 | Add / edit session | `screen-remote://session/new?...`, `screen-remote://session/edit/{selector}` |
 | Start remote control | `screen-remote://session/{selector}/scrcpy?...` |
@@ -48,4 +48,3 @@ Mutable global settings are `debugmode`, `activitylog`, `audiolog`, `videolog`, 
 - `app/deeplink/ScreenRemoteDeepLink.kt`, `ScrcpyUrlParameters.kt`, `UrlRuntimeSession.kt`
 - `feature/session/ui/MainScreen.kt`, `feature/session/viewmodel/MainViewModel.kt`
 - `ScreenRemoteDeepLinkTest`, `ScrcpyUrlParametersTest`, `UrlRuntimeSessionTest`
-

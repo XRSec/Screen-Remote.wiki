@@ -16,7 +16,7 @@ Management provides device-operation capabilities after ADB is established. It d
 | Apps | List, icons, details, launch, install/uninstall, clear data, export APK | Helper/cache use and dangerous-action confirmation |
 | Process | Dynamic process list, search, memory, and termination | Dynamic snapshot, not static app-cache performance |
 | PortForward | Saved session rules and active ADB forwards | Port conflicts, symmetric setup/removal, session ownership |
-| Command | One-shot commands, presets, history, and interactive terminal | Ordinary command versus streaming shell and PTY lifetime |
+| Command | One-shot commands, built-in and user-defined presets, history, and interactive terminal | Ordinary command versus streaming shell and PTY lifetime |
 
 ## Connection ownership
 
@@ -44,6 +44,7 @@ Management provides device-operation capabilities after ADB is established. It d
 
 - The command page owns one reconnecting raw shell with keepalive, an unbounded de-duplicated history for the current management-screen lifetime, and explicit clear/close behavior. Up/down keys or controls navigate history.
 - A new shell starts in `/sdcard`. Tab or the Complete control requests case-insensitive command/path completion; repeated completion cycles candidates, and a unique directory match advances to its children.
+- Preset buttons are composed from built-in commands plus user-defined shell commands. Users can manage those custom commands from **Settings → Custom Commands**, including replacing all built-in presets.
 - Each submitted command appends a private completion marker carrying its exit status. The marker is buffered across fragmented reads, hidden from output, and rendered as a separator between commands.
 - The toolbar and physical keyboard can send `Ctrl+C`. Full-screen interactive programs such as `vi`, `nano`, `less`, `screen`, and `tmux` are blocked because the raw shell does not provide their required terminal model; non-interactive and streaming commands such as `cat`, `grep`, `sed`, and `tail -f` remain allowed.
 - ANSI control sequences are removed. Output uses a fixed dark terminal palette, semantic success/warning/error tones, token highlighting, and the final `grep`/`rg` pattern for match highlighting; these colors are presentation only and are not parsed as command state.

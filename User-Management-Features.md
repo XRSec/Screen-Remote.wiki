@@ -52,6 +52,8 @@ Starting a new configuration replaces the previous relay and its ADB forwards. T
 
 Run common shell commands, collect system information, and investigate services or processes. The terminal starts in `/sdcard`, keeps command history for the current management-page visit, and separates completed commands visually. Use Tab or Complete for case-insensitive command/path completion; repeat it to cycle candidates. `Ctrl+C` interrupts the active command. Full-screen terminal programs such as `vi`, `less`, `screen`, and `tmux` are not supported by this raw shell.
 
+Preset quick commands are assembled from built-in commands plus user-defined shell commands managed in **Settings → Custom Commands**. You can optionally replace all built-in preset commands with your custom list.
+
 ## Prefer management when
 
 - ADB is connected but video is not needed.

@@ -15,7 +15,7 @@ Screen Remote 通过可浏览的 `screen-remote://` URL Scheme 接收外部应�
 
 | 目的 | URL 形式 |
 | --- | --- |
-| 会话 / 操作页 | `screen-remote://open/sessions`、`screen-remote://open/actions` |
+| 会话页 | `screen-remote://open/sessions` |
 | 设置页 | `screen-remote://open/settings[/about|appearance|language|logs|groups|adb-keys|backup]` |
 | 新建 / 编辑会话 | `screen-remote://session/new?...`、`screen-remote://session/edit/{selector}` |
 | 启动远控 | `screen-remote://session/{selector}/scrcpy?...` |
@@ -48,4 +48,3 @@ Screen Remote 通过可浏览的 `screen-remote://` URL Scheme 接收外部应�
 - `app/deeplink/ScreenRemoteDeepLink.kt`、`ScrcpyUrlParameters.kt`、`UrlRuntimeSession.kt`
 - `feature/session/ui/MainScreen.kt`、`feature/session/viewmodel/MainViewModel.kt`
 - `ScreenRemoteDeepLinkTest`、`ScrcpyUrlParametersTest`、`UrlRuntimeSessionTest`
-

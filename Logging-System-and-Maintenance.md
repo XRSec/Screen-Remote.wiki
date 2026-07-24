@@ -15,12 +15,13 @@
 
 File names include app version and date. A file over 10 MiB rolls to a new file. Users can list, read, delete, clear all, or clear old files. The writer runs on an IO scope and flushes each write, so every new high-frequency log must account for this cost.
 
-## Telemetry diagnostics
+## Telemetry boundary
 
-- `TelemetryPreferences` stores an independent enabled flag, installation UUID, and last uploaded local date. The current default is enabled; the About page can disable it, and re-enabling requires the confirmation dialog.
-- After onboarding is hidden, app startup uploads the previous local day's matching activity logs plus `files/telemetry/Telemetry_<date>.log` to the build-configured HTTPS endpoint. Input is capped at 20 MiB before gzip and carries a SHA-256 header. If no log exists, or that date was already uploaded, the client sends a ping instead.
-- The server receives the request IP. Ordinary activity logs may contain endpoints and other diagnostics. The dedicated telemetry journal keeps only normalized session, connection, candidate, management, and pairing outcomes and removes session ids, endpoint identity, and free-form verbose messages.
-- Telemetry does not upload screenshots or remote video. Network failure is logged and does not block startup.
+Telemetry diagnostics and activity logging are controlled separately, and users can disable telemetry on the About page. The Settings page and in-app consent copy provide the user-facing explanation.
+
+When telemetry is enabled, the app sends one startup ping on each launch with the previous day's log date. Daily upload behavior sends the previous day's logs only once if not already uploaded. The About page also exposes a manual upload action for today and yesterday before network reconnection.
+
+On upload, the client sends `X-Installation-ID` and, when restoring from a backup with a different source installation id, sends `X-Original-Installation-ID` so telemetry can track restored-device continuity.
 
 ## Main tags
 
@@ -58,6 +59,6 @@ Closure signals such as EOF, socket closed/reset, and broken pipe receive a conc
 - One primary error represents a failure; other records provide correlated context without duplicate stacks.
 - Logs identify whether failure stopped at ADB, server, socket, metadata, decoder, Surface, or control.
 - Tests and review cover sensitive-data exposure.
-- `TelemetryJournalTest` protects normalization and identity stripping; changes to uploaded sources, retention, endpoint headers, or default enablement must update the user-facing Settings page and this contract together.
+- Changes to telemetry scope, privacy boundaries, or default enablement require matching tests and a user-facing Settings update.
 - Business code never parses log text as state; policy uses structured issues and events.
 - New or changed diagnostics remain English and do not accidentally switch with the UI locale.

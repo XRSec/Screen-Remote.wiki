@@ -19,6 +19,7 @@ A session is the basic unit in Screen Remote. It describes one device connection
 - Create, edit, copy, or delete a session.
 - Open remote control from a session.
 - Open the management pages from a session.
+- Copy a session deep-link URL for sharing.
 
 ## Session-list states
 

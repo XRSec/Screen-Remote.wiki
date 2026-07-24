@@ -2,14 +2,14 @@
 
 [中文](开发文档-概览-构建与入口)
 
-Last updated: 2026-07-23
+Last updated: 2026-07-24
 
 ## Current build baseline
 
 | Item | Current value | Source of truth |
 | --- | --- | --- |
 | Gradle | `9.5.0` | `gradle/wrapper/gradle-wrapper.properties` |
-| Android Gradle Plugin | `9.3.0` | `gradle/libs.versions.toml` |
+| Android Gradle Plugin | `9.3.1` | `gradle/libs.versions.toml` |
 | Kotlin | `2.4.10` | `gradle/libs.versions.toml` |
 | Java/Kotlin target | `21` | `app/build.gradle.kts` |
 | Android SDK | `compileSdk 37` / `targetSdk 37` / `minSdk 23` | `app/build.gradle.kts` |
@@ -28,7 +28,7 @@ Version numbers on this page are read from current build files, never inferred f
 
 The build also:
 
-- builds the dadb device helper and synchronizes its JAR into app-generated assets;
+- builds `external/dadb/dadb-helper`, synchronizes `dadb-helper.jar` into app-generated assets, and verifies the same versioned helper before remote feature use;
 - produces ABI outputs for `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`, plus a universal APK;
 - verifies the bundled scrcpy server SHA-256 before `preBuild` and `check`; and
 - builds the JNI code under `app/src/main/cpp/` through CMake.

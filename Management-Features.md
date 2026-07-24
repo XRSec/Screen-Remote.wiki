@@ -28,12 +28,12 @@ Management provides device-operation capabilities after ADB is established. It d
 
 ## Data and performance
 
-- Device information is a `DeviceDashboardSnapshot` aggregated from multiple commands; loading and error are part of the snapshot.
+- Device information is an app-side `DeviceDashboardSnapshot` built from the helper's typed `RemoteDeviceSnapshot`; loading and error are part of the app snapshot.
 - As soon as the management connection is ready, `SessionManagementDataProvider` starts three session-scoped warm-ups in parallel: the device dashboard, the `/sdcard` file snapshot, and the default application-data request. The screen reuses those results instead of starting its first ADB request during composition. Each source is single-flight, and a failed request may be retried.
 - The device helper first queries the current filter set's basic application attributes, including version code, version name, and last update time. After that inventory is published, full details and missing or stale icons load concurrently. The app uses a global icon cache keyed by package and version metadata; icon requests contain only cache misses and return the final version metadata with each image. Icon validation does not render or hash remote icons.
-- The home summary uses one generic helper batch to collect multiple read-only sources without adding a dedicated helper API for every infrequent command. Each query and application field returns its value or an English error independently, so one failed item never aborts the batch.
-- Every helper call uses one guard shell and a stable remote path on the target device. A missing remote JAR returns `DADB_HELPER_MISSING`; otherwise the shell enters the helper through `invoke <version> <request...>`. A version mismatch returns `DADB_HELPER_VERSION_MISMATCH`. The app overwrites the JAR only for these two states, then retries the original request once. Any helper protocol or behavior change must bump the helper version.
-- File directory listings and process snapshots now use structured dadb-helper responses instead of parsing device-dependent `find`/`ls`/`ps` text in the app. The same bundled helper asset also provides compatibility screenshots and non-ASCII text injection.
+- The home summary uses one typed `RemoteDeviceSnapshot` whose fields correspond to the supported device facts. Every field carries its own value or English error, and missing fields are reported without aborting valid fields. Parsing and presentation remain in the app.
+- Every helper feature first calls the shared version guard for `1.4.2` at `/data/local/tmp/dadb-helper.jar`. A matching JAR is reused; any missing, mismatched, or unreadable readiness response causes one upload followed by verification. Protocol or behavior changes must bump the shared helper version rather than introducing per-feature upload state.
+- File directory listings and process snapshots use structured dadb-helper responses instead of parsing device-dependent `find`/`ls`/`ps` text in the app. The same bundled helper asset provides device snapshots, version-metadata-based application icons, compatibility screenshots and live touch, and non-ASCII text injection.
 - The prefetched `/sdcard` file snapshot is consumed once when Files first opens; later path loads read the requested directory again rather than retaining an unbounded per-directory cache. Manual or section refresh bypasses the ready state for only that section; refresh tokens are not shared across Files, Apps, Process, and PortForward.
 - App inventory, details, and file state are scoped to the selected session and released when the management screen is disposed. The icon store is intentionally global and survives session changes; completed background work must still verify the active session before publishing inventory or detail state.
 - Dynamic process, storage, and network data uses an explicit refresh token or trigger and must not execute unbounded commands on Compose recomposition.
@@ -61,6 +61,8 @@ Management provides device-operation capabilities after ADB is established. It d
 - `SessionManagementAppSizeTest`, `SessionManagementFileTypeTest`, `SessionManagementFileCopyTest`.
 - `SessionManagementNetworkInfoTest`, `SessionManagementProcessSearchTest`.
 - `SessionManagementPortForwardSupportTest`.
+- `SessionManagementAppIconCacheTest`: version code/name/update-time cache validation and invalidation.
+- `SessionManagementDeviceInfoSupportTest`: complete `/proc/uptime` field parsing.
 - `SessionManagementAppSortTest`: repeated sort selection toggles direction; title, size, and enabled-state comparators honor ascending/descending order.
 - `SessionManagementTerminalHighlightTest`: semantic output, grep matches, hidden command markers/separators, completion, unsupported interactive commands, and session-lifetime history.
 - Device coverage for permission refusal, command failure, mid-operation disconnect, large directories/app lists, cancelled dangerous actions, and Android/ROM command differences.

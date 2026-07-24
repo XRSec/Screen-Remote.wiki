@@ -64,7 +64,8 @@ When audio is disabled, runtime state updates the expected socket count; consume
 - Events such as `AdbConnected`, `ServerStarted`, and `SocketConnected` advance main or component state.
 - `RequestReconnect` increments the attempt and invokes the single callback only when the session is neither reconnecting nor failed and budget remains.
 - Entering `Connected` resets the reconnect counter. `RequestCleanup` returns the main state to `Idle` and clears component state.
-- A decoder size error may lower `maxSize` for the current run and request reconnection, but that temporary fallback is not written to persisted user configuration.
+- A decoder or server-capture size error may publish one pending recovery request. Publishing it cancels any active automatic reconnect so only the user's decision owns the next transition. Confirmation lowers `maxSize` for the current run and requests reconnection without changing persisted configuration; dismissal clears the request and the remote screen closes the connection.
+- `SessionIssue` may carry localized `userMessage` separately from its English diagnostic `detail`. `SessionState.Failed.reason` prefers the user message for presentation, while logs and issue inspection retain the diagnostic detail. Terminal video recovery and definitive encoder failures also cancel pending reconnect before entering `Failed`.
 
 ## Issue classification
 

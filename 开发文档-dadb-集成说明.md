@@ -2,7 +2,7 @@
 
 [English](Dadb-Integration-Boundary)
 
-更新日期：2026-07-23
+更新日期：2026-07-24
 
 ## 当前集成方式
 
@@ -19,7 +19,7 @@ Screen Remote 通过 `Screen-Remote/settings.gradle.kts` 中的 `includeBuild(".
 | --- | --- |
 | `dadb` | 通用 JVM ADB 协议、消息、stream、shell/sync、install/uninstall、forward/reverse 与 transport 抽象 |
 | `dadb-android` | Android runtime 封装、USB Host transport、STLS/TLS、Wireless Debugging 配对、mDNS 发现、证书/存储与 Android 专用错误映射 |
-| `dadb-helper` | 在被控设备上运行的 helper；主工程构建时生成 JAR 并同步到 app 资产 |
+| `dadb-helper` | 在被控设备上运行的 helper；主工程构建 `dadb-helper.jar` 并同步到 app 资产 |
 
 ## 主工程消费边界
 
@@ -37,7 +37,9 @@ Screen Remote 通过 `Screen-Remote/settings.gradle.kts` 中的 `includeBuild(".
 - app 私有目录下的 ADB 身份、TLS 存储和 runtime 文件。
 - `DadbSession` 路由：一个逻辑网络 session 同时拥有兼容优先的主连接和一条共享、可重试的 delayed-ACK 流式连接；独占 USB 则把两种 route 映射到同一 transport。
 - 流式 shell 协商在对端接受时使用 `shell_v2`；对端不支持该 feature，或声明支持却拒绝打开服务时，自动降级到旧版 `shell:`，并在本连接内记住拒绝。旧版协议会把 stderr 合并到 stdout，且不携带退出状态，因此 EOF 时合成退出码 `0`；PTY shell 仍要求 `shell_v2`。
-- 内置 helper 提供结构化应用信息与图标、目录列表、进程快照、远端文本注入，以及按请求输出 JPEG 帧的截图流；截图后端包括 `DisplaySurface` 与 `SurfaceControl`。
+- 内置 helper 提供类型化设备管理快照、结构化应用信息与图标、目录列表、进程快照、远端文本注入、按请求输出 JPEG 帧的截图流，以及逐事件确认的实时触摸流；截图后端包括 `DisplaySurface` 与 `SurfaceControl`。
+- 共享 helper 协议版本为 `1.4.2`，稳定路径是 `/data/local/tmp/dadb-helper.jar`。`prepareRemoteDadbHelper()` 通过 `HelperVersionMain` 校验已安装 JAR：版本匹配时直接复用，文件缺失或版本不符时上传并再校验一次；各功能 helper 不再各自维护远端 JAR 或上传规则。
+- 实时触摸流先校验固定 protocol magic，再串行发送 action/x/y 请求并等待每个事件的确认；错误使用有长度上限的 UTF-8 文本返回，停止使用显式命令。关闭 stream 必须能中断正在等待的请求，且不能插入另一个命令。
 - `dadb-android` 的库与 native 构建边界现统一支持 Android API 21；平台兼容 helper 会避开旧 Android runtime 不具备的新 Java 文件系统与并发 API。
 - `SyncResult`、`InstallResult`、`UninstallResult` 等显式操作结果；主工程不得把 failure 当成成功。
 
@@ -68,7 +70,7 @@ dadb 升级不能只更换版本号。至少需要：
 
 1. 审阅 `dadb`、`dadb-android` 和 helper 的 API/协议变化。
 2. 核对主工程所有 `SyncResult` / install / uninstall 结果消费点。
-3. 运行 dadb JVM/Android 测试（包括 `DadbSessionTest`），以及主工程 ADB、USB、mDNS、connection 与 scrcpy socket 顺序定向测试。
+3. 运行 dadb JVM/Android 测试（包括 `DadbSessionTest` 和受影响的 helper 协议测试），以及主工程 ADB、USB、mDNS、connection、兼容触摸与 scrcpy socket 顺序定向测试。
 4. 运行主工程 `testDebugUnitTest` 和 `assembleDebug`。
 5. 对受影响 transport 执行真机连接、取消和重连验证。
 

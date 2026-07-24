@@ -24,6 +24,8 @@ The control socket uses blocking reads without a timeout, with sending and devic
 
 While a remote session is connected, Activity hardware volume-key events are also forwarded to the target. Odd-numbered presses are consumed locally; every second press is forwarded to the target and also passed through so the controller device can still change its own volume. The handler is removed when the screen is disposed or no longer connected. Compatibility mode routes the same keys through ADB input instead of the control socket.
 
+Compatibility mode uses a separate single-pointer live-touch stream from the shared dadb helper instead of converting a completed gesture into one `input tap` or `input swipe` command. DOWN, the latest pending MOVE, and UP/CANCEL retain order in a queue bounded to three events; consecutive pending MOVE events coalesce, but the final MOVE before UP/CANCEL remains observable. One dispatcher serializes requests and waits for the helper acknowledgment. A broken stream clears active touch state and makes at most two delayed reopen attempts; stopping compatibility mode closes the stream and cancels capture/touch jobs.
+
 ## Video and Surface
 
 - Game-mode decoder output polling has a short wait window but does not intentionally drop decoded output.
@@ -65,6 +67,7 @@ The menu normally sits above the ball with a `16dp` gap. When room is insufficie
 ## Regression anchors
 
 - `TouchTransportTimingTest`: MOVE throttling and minimum hold duration.
+- `CompatibilityLiveTouchQueueTest`: bounded MOVE coalescing and the final MOVE ordering before UP/CANCEL.
 - `RemoteScreenOrientationTest`: Local/Target activity-orientation policy.
 - `FloatingMenuEdgeSnapTest`: four edges, safe insets, 2/5 visibility, menu gap, and orientation differences.
 - Device multi-touch: two or more fingers retain identity and the last MOVE before UP.

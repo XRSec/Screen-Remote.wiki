@@ -2,7 +2,7 @@
 
 [中文](开发文档-dadb-集成说明)
 
-Last updated: 2026-07-23
+Last updated: 2026-07-24
 
 ## Current integration
 
@@ -19,7 +19,7 @@ Screen Remote uses the local dadb `2.0.0` included build through `includeBuild("
 | --- | --- |
 | `dadb` | General JVM ADB protocol, messages, streams, shell/sync, install/uninstall, forward/reverse, and transport abstractions. |
 | `dadb-android` | Android runtime wrapper, USB Host transport, STLS/TLS, Wireless Debugging pairing, mDNS discovery, certificates/storage, and Android-specific error mapping. |
-| `dadb-helper` | Device-side helper; its JAR is built and synchronized into app assets by the main build. |
+| `dadb-helper` | Device-side helper; `dadb-helper.jar` is built and synchronized into app assets by the main build. |
 
 ## Main-app consumption boundary
 
@@ -37,7 +37,9 @@ Screen Remote uses the local dadb `2.0.0` included build through `includeBuild("
 - ADB identity, TLS storage, and runtime files under an app-private root.
 - `DadbSession` routing: a logical network session owns a compatibility-first primary connection plus one shared/retryable delayed-ACK streaming connection; exclusive USB maps both routes to one transport.
 - Streaming shell negotiation uses `shell_v2` when the peer accepts it and falls back to legacy `shell:` when the feature is absent or the advertised service is rejected. A rejection is remembered for that connection. Legacy output merges stderr into stdout and synthesizes exit code `0` at EOF because the protocol carries no separate stderr or exit status; PTY shell still requires `shell_v2`.
-- The bundled helper exposes structured application metadata and icons, directory listings, process snapshots, remote text injection, and a request-driven JPEG screenshot stream with `DisplaySurface` and `SurfaceControl` capture backends.
+- The bundled helper exposes typed device-management snapshots, structured application metadata and icons, directory listings, process snapshots, remote text injection, a request-driven JPEG screenshot stream, and an acknowledged live-touch stream. Screenshot backends include `DisplaySurface` and `SurfaceControl`.
+- The shared helper contract is versioned as `1.4.2` at `/data/local/tmp/dadb-helper.jar`. `prepareRemoteDadbHelper()` verifies the installed JAR through `HelperVersionMain`, reuses a matching copy, and uploads then verifies once when the file is missing or its version differs. Feature helpers do not maintain separate remote JARs or upload rules.
+- Live touch begins with a fixed protocol magic, serializes action/x/y requests, acknowledges every event, reports bounded UTF-8 errors, and supports an explicit stop command. Stream closure must interrupt an in-flight request without interleaving another command.
 - `dadb-android` now targets Android API 21 at both the library and native build boundary. Platform compatibility helpers avoid newer Java filesystem/concurrency APIs where older Android runtimes do not provide them.
 - Explicit operation results such as `SyncResult`, `InstallResult`, and `UninstallResult`; the app must not treat failure as success.
 
@@ -68,7 +70,7 @@ A dadb upgrade is more than a version-number change. At minimum:
 
 1. Review API and protocol changes across `dadb`, `dadb-android`, and the helper.
 2. Verify every main-app consumer of `SyncResult`, install, and uninstall results.
-3. Run dadb JVM/Android tests, including `DadbSessionTest`, plus focused app tests for ADB, USB, mDNS, connections, and scrcpy socket order.
+3. Run dadb JVM/Android tests, including `DadbSessionTest` and the affected helper protocol tests, plus focused app tests for ADB, USB, mDNS, connections, compatibility touch, and scrcpy socket order.
 4. Run the app's `testDebugUnitTest` and `assembleDebug`.
 5. Validate connection, cancellation, and reconnection on real devices for affected transports.
 

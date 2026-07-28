@@ -36,7 +36,7 @@ Browse directories and upload, download, copy, move, or delete files.
 
 ## Application management
 
-List and inspect apps, launch or uninstall them, clear data, and export APKs. The options menu can filter user/system and enabled/disabled apps, show package names only, and sort by title, enabled state, or size. Select the active sort again to reverse its direction.
+List and inspect apps, launch or uninstall them, clear data, force-stop running apps, and export APKs. Split APK packages are exported as `.apks` archives. Long-press an app to enter selection mode and batch enable, disable, force-stop, uninstall, or export selected apps. Running state appears in the list and details, while unavailable detail fields distinguish values not reported by the device from read failures. The options menu can filter user/system and enabled/disabled apps, show package names only, and sort by title, enabled state, or size. Select the active sort again to reverse its direction.
 
 ## Process management
 

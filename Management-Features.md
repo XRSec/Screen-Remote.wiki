@@ -13,7 +13,7 @@ Management provides device-operation capabilities after ADB is established. It d
 | DeviceInfo | System, display, storage, memory, battery, CPU, and network snapshot | Read-model aggregation; does not repair connections |
 | Utility | Fixed wireless port, screenshot, reboot/power, app activation, DPI/resolution, animation, sleep/wake | Device-changing actions require confirmation and results |
 | Files | Browse, upload/download, copy, move, rename, delete, preview/edit | Path quoting, permission, temporary local files, large-file lifetime |
-| Apps | List, icons, details, launch, install/uninstall, clear data, export APK | Helper/cache use and dangerous-action confirmation |
+| Apps | List, icons, details, running state, launch, install/uninstall, enable/disable, force-stop, clear data, single/split/batch export | Helper/cache use and dangerous-action confirmation |
 | Process | Dynamic process list, search, memory, and termination | Dynamic snapshot, not static app-cache performance |
 | PortForward | Saved session rules and active ADB forwards | Port conflicts, symmetric setup/removal, session ownership |
 | Command | One-shot commands, built-in and user-defined presets, history, and interactive terminal | Ordinary command versus streaming shell and PTY lifetime |
@@ -36,6 +36,8 @@ Management provides device-operation capabilities after ADB is established. It d
 - File directory listings and process snapshots use structured dadb-helper responses instead of parsing device-dependent `find`/`ls`/`ps` text in the app. The same bundled helper asset provides device snapshots, version-metadata-based application icons, compatibility screenshots and live touch, and non-ASCII text injection.
 - The prefetched `/sdcard` file snapshot is consumed once when Files first opens; later path loads read the requested directory again rather than retaining an unbounded per-directory cache. Manual or section refresh bypasses the ready state for only that section; refresh tokens are not shared across Files, Apps, Process, and PortForward.
 - App inventory, details, and file state are scoped to the selected session and released when the management screen is disposed. The icon store is intentionally global and survives session changes; completed background work must still verify the active session before publishing inventory or detail state.
+- The Apps page reuses the process helper to derive package-level running state and folds `package:child` processes into the main package. Long-press enters selection mode; batch shell operations run sequentially and report succeeded/failed counts. A single APK remains an `.apk`, split packages are archived as `.apks`, and batch export creates a ZIP grouped by package name.
+- App details preserve per-field helper `Value`, `Missing`, and `Error` semantics. A cached fallback may remain visible, but the UI also identifies values not reported by the device or fields that failed to load.
 - Dynamic process, storage, and network data uses an explicit refresh token or trigger and must not execute unbounded commands on Compose recomposition.
 - Lists are virtualized. Large results are parsed off the UI thread and committed as stable models.
 - File, app, and process parsers should be testable pure functions; pages coordinate state and actions.

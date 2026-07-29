@@ -33,7 +33,7 @@ Compatibility mode uses a separate single-pointer live-touch stream from the sha
 - Repeated switches to the same Surface object are deduplicated so Compose recomposition does not repeat `setOutputSurface()`.
 - Both `SurfaceView` and `TextureView` use the same click-gesture tracker. A handled, single-pointer gesture that remains within Android touch slop calls `performClick()` for accessibility; movement, cancellation, and multi-pointer gestures remain remote touch input and do not become clicks.
 - Controller/remote orientation and aspect-ratio decisions use the actual Compose window container size, including multi-window changes, instead of configuration `screenWidthDp`/`screenHeightDp`.
-- Rotation policy is explicit: Local sets `SCREEN_ORIENTATION_UNSPECIFIED`; Target follows the remote frame with portrait or sensor-landscape restrictions.
+- Rotation policy is explicit: None preserves the activity's original orientation policy; Local sets `SCREEN_ORIENTATION_UNSPECIFIED` and sends `TYPE_ROTATE_DEVICE` when portrait/landscape orientations differ; Target follows the remote frame with portrait or sensor-landscape restrictions.
 - Surface recreation is a rendering lifecycle concern and does not automatically trigger ADB or full scrcpy reconnection. Real decoder failures enter recovery through `SessionEvent`.
 
 ## Performance overlay
@@ -64,11 +64,13 @@ After a game session connects, file/in-memory logging and background mDNS discov
 
 The menu normally sits above the ball with a `16dp` gap. When room is insufficient, the ball first moves beyond `boundsTop + menuHeight + gap`; menu height changes trigger recalculation. Portrait may use the application-window top while landscape uses the safe bounds top. Acceptance uses dynamic insets, actual view dimensions, and the spacing formula rather than fixed px values from one device.
 
+The first item in the expanded action row rotates the target device. It uses `ic_toolbar_refresh` rotated `90°` clockwise and sends the scrcpy `TYPE_ROTATE_DEVICE` control message.
+
 ## Regression anchors
 
 - `TouchTransportTimingTest`: MOVE throttling and minimum hold duration.
 - `CompatibilityLiveTouchQueueTest`: bounded MOVE coalescing and the final MOVE ordering before UP/CANCEL.
-- `RemoteScreenOrientationTest`: Local/Target activity-orientation policy.
+- `RemoteScreenOrientationTest`: None/Local/Target activity-orientation policy and Local-to-target synchronization decisions.
 - `FloatingMenuEdgeSnapTest`: four edges, safe insets, 2/5 visibility, menu gap, and orientation differences.
 - Device multi-touch: two or more fingers retain identity and the last MOVE before UP.
 - Accessibility: a stationary handled tap invokes `performClick()` once on both video view types, while drag and multi-touch do not.

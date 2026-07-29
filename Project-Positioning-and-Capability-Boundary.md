@@ -2,7 +2,7 @@
 
 [中文](开发文档-概览-项目定位)
 
-Last updated: 2026-07-22
+Last updated: 2026-07-29
 
 ## What the project is
 
@@ -37,7 +37,7 @@ Canonical topic pages describe exact behavior. This page defines the product bou
 
 - Kotlin and Jetpack Compose in one Android application module.
 - Java/Kotlin target 21 with Android `minSdk 23`, `targetSdk 37`, and `compileSdk 37`.
-- C/C++17 JNI boundary under `app/src/main/cpp/`.
+- App no longer ships `app/src/main/cpp/`-based JNI bridge code; adb execution now uses the included `dev.mobile:dadb` transport APIs.
 - `external/dadb` included build for ADB protocol, Android transports, and helper capabilities.
 - Bundled and verified scrcpy server `4.1`.
 

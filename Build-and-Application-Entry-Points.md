@@ -2,7 +2,7 @@
 
 [中文](开发文档-概览-构建与入口)
 
-Last updated: 2026-07-24
+Last updated: 2026-07-29
 
 ## Current build baseline
 
@@ -14,9 +14,9 @@ Last updated: 2026-07-24
 | Java/Kotlin target | `21` | `app/build.gradle.kts` |
 | Android SDK | `compileSdk 37` / `targetSdk 37` / `minSdk 23` | `app/build.gradle.kts` |
 | Build Tools | `37.0.0` | `app/build.gradle.kts` |
-| NDK | `30.0.15729638` | Build scripts in the app and `external/dadb/dadb-android`. |
-| CMake | `4.1.2` | Build scripts in the app and `external/dadb/dadb-android`. |
-| C++ | `C++17` | `app/build.gradle.kts` |
+| NDK | `30.0.15729638` | Build scripts in `external/dadb/dadb-android`. |
+| CMake | `4.1.2` | Build scripts in `external/dadb/dadb-android`. |
+| C++ | `C++17` | `external/dadb/dadb-android` |
 | scrcpy server | `4.1` with pinned SHA-256 | `app/build.gradle.kts` |
 
 Version numbers on this page are read from current build files, never inferred from old wiki text.
@@ -30,7 +30,7 @@ The build also:
 - builds `external/dadb/dadb-helper`, synchronizes `dadb-helper.jar` into app-generated assets, and verifies the same versioned helper before remote feature use;
 - produces ABI outputs for `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`, plus a universal APK;
 - verifies the bundled scrcpy server SHA-256 before `preBuild` and `check`; and
-- builds the JNI code under `app/src/main/cpp/` through CMake.
+- no longer builds app-local JNI code; adb command execution uses `dev.mobile:dadb` APIs directly.
 
 ## Common commands
 
@@ -68,7 +68,7 @@ Both should identify the same Android SDK. Local SDK paths are developer-environ
 
 ## What a successful build proves
 
-A built APK proves the compile, resource, native, and packaging paths. It does not replace device validation for:
+A built APK proves the compile, resource, and packaging paths. It does not replace device validation for:
 
 - USB permission, TCP reachability, or Wireless Debugging pairing/connection;
 - scrcpy server startup, socket order, metadata, and decoder output; or

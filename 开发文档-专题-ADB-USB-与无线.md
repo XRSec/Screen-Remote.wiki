@@ -43,6 +43,18 @@ Wireless Debugging 是 pairing 与 connect 两个阶段。mDNS monitor 同时观
 
 mDNS 不是自动配对。pairing service 可触发配对提示，connect service 只有在信任材料有效后才能完成 TLS ADB 连接。详细流程见 [设备配对与无线调试](开发文档-指南-设备配对与无线调试)。
 
+## 附近设备发现
+
+会话列表和会话编辑弹窗可按需启动“附近 ADB 设备发现”。当前会话发现会聚合：
+
+- legacy mDNS 的 `_adb._tcp` 服务（可达的 ADB endpoint）；
+- Wireless Debugging 的 `_adb-tls-connect._tcp` connect service；
+- 历史会话的主机记录，并在常见端口与动态端口范围内发起局域网探测。
+
+扫描器会通过 ADB 握手返回包识别目标的 TCP 或 TLS 类型，并把发现结果作为可复制地址候选返回到会话流程中（mDNS 作为 `mdns`，TCP 作为 `tcp`）。
+
+该列表在会话弹窗内按当前快照更新，支持手动刷新。Android 14+ 启动扫描前需要授予局域网权限。
+
 ## 排障分流
 
 | 现象 | 首查 |
@@ -58,5 +70,6 @@ mDNS 不是自动配对。pairing service 可触发配对提示，connect servic
 
 - `DeviceTransportSerialTest`、`ConnectionCandidatePolicyTest`：身份归一化和候选策略。
 - `SessionDataEndpointTest`、`SessionDialogStateConnectionCandidatesTest`：持久化与 UI 端点转换。
-- `MdnsSessionPresenceTest`、`MdnsServiceSelectionTest`：发现、在线状态和选择。
+- `MdnsSessionPresenceTest`、`MdnsServiceSelectionTest` 与 `NearbyAdbScannerTest`：发现来源、在线状态与选择。
+- `NearbyAdbScanner` 与 `NearbyAdbScannerTest`：局域网扫描策略、响应类型识别和协议常量。
 - USB 权限与物理 detach 仍需要真机验收。

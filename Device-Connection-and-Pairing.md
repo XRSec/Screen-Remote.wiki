@@ -48,11 +48,21 @@ Use this for Android 11+ devices and TLS Wireless Debugging. The pairing-code me
 
 ## mDNS connect services
 
-After pairing, the target normally advertises an `_adb-tls-connect._tcp` service. For an `mDNS` session, enter the service name or select it from the nearby-device list.
+After pairing, the target normally advertises an `_adb-tls-connect._tcp` service. For an `mDNS` session, enter the service name or select it from the nearby-device discovery list.
 
-- Discovery is continuous and does not require manual refresh.
+The discovery dialog now merges:
+
+- `_adb-tls-connect._tcp` connect services,
+- legacy `_adb._tcp` services, and
+- nearby scanned TCP endpoints reached on common or dynamic ADB ports.
+
+- Discovery shows current state and can be refreshed manually.
 - A connect service is a connection entry point; it does not enter a pairing code.
 - Complete pairing first when the peer is not yet paired.
+
+## Nearby ADB scan behavior
+
+The nearby discovery can also be used before you save a final session to fill a `TCP` address directly from the scan result. Pairing services still require pairing flow first, but discovered TLS services and TCP endpoints can be copied to the session editor immediately.
 
 ## Connection states
 

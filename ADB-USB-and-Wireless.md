@@ -43,6 +43,18 @@ Wireless Debugging has separate pairing and connect phases. The mDNS monitor obs
 
 mDNS is not automatic pairing. A pairing service may trigger a pairing prompt; a connect service can create a TLS ADB connection only when trust material is valid. See [Device Pairing and Wireless Debugging](Device-Pairing-and-Wireless-Debugging).
 
+## Nearby discovery
+
+The session list and address editor can start **Nearby ADB Discovery** on demand. This discovery currently combines:
+
+- legacy mDNS `_adb._tcp` services (advertised ADB endpoints),
+- Wireless Debugging `_adb-tls-connect._tcp` connect services, and
+- active session-history hosts scanned across common and dynamic ADB ports.
+
+The scanner classifies each discovered endpoint as TCP or TLS by probing the ADB connect response and exposes both as address candidates for quick copy/paste in the session flow.
+
+The list is snapshot-based while the dialog is open; users can refresh manually. Discovery requires local network permission on Android 14+.
+
 ## Troubleshooting split
 
 | Symptom | Check first |
@@ -58,5 +70,6 @@ mDNS is not automatic pairing. A pairing service may trigger a pairing prompt; a
 
 - `DeviceTransportSerialTest` and `ConnectionCandidatePolicyTest`: identity normalization and candidate policy.
 - `SessionDataEndpointTest` and `SessionDialogStateConnectionCandidatesTest`: persistence and UI endpoint conversion.
-- `MdnsSessionPresenceTest` and `MdnsServiceSelectionTest`: discovery, presence, and selection.
+- `MdnsSessionPresenceTest`, `MdnsServiceSelectionTest`, and `NearbyAdbScannerTest`: discovery source coverage and selection.
+- `NearbyAdbScanner` and `NearbyAdbScannerTest`: LAN scan strategy, response classification, and protocol constants.
 - USB permission and physical detach still require device acceptance testing.

@@ -19,7 +19,7 @@ Enabling game mode disables full screen and normalizes size, video bitrate, and 
 
 - Compatibility mode replaces scrcpy video/control with low-frame-rate ADB JPEG screenshots and ADB input. It is mutually exclusive with game mode and disables full screen, hardware decoding, ADB forwarding, audio, automatic clipboard synchronization, screen-off/cleanup-dependent controls, virtual display, and other scrcpy-only options.
 - Maximum size keeps the scrcpy long-edge rule. Compatibility JPEG quality is selected automatically: 55 at 720, 60 at 1080, 65 above 1080, and 70 for Original; custom values are capped at 8192 for the helper.
-- Rotation is an explicit Local/Target choice. Local removes the activity orientation restriction and lets this device rotate; Target restricts the activity to follow the target frame orientation.
+- Rotation is an explicit None/Local/Target choice. None preserves the activity's original orientation policy. Local removes the activity restriction and rotates the target through scrcpy control when portrait/landscape orientations differ. Target restricts the activity to follow the target frame orientation.
 - Power off on close requires cleanup on disconnect. The launch command forces `power_off_on_close=false` when cleanup is disabled.
 
 ## Custom values

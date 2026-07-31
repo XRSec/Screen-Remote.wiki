@@ -38,13 +38,23 @@ IPv6 address and port normalization is supported, including relevant `IPv6` and 
 
 ## Wireless Debugging pairing
 
-Use this for Android 11+ devices and TLS Wireless Debugging. The pairing-code method is recommended because it is generally more reliable for application-level Android flows.
+Use this for Android 11+ devices and TLS Wireless Debugging.
 
-1. Enable Wireless Debugging on the target.
-2. Open “Pair device with pairing code.”
-3. Enter the host, pairing port, and pairing code in Screen Remote.
+QR pairing:
+
+1. Select “QR Code” on the Screen Remote ADB pairing page.
+2. On the controlled device, open Wireless debugging → Pair device with QR code.
+3. Use the controlled device to scan the QR code shown by Screen Remote.
+4. Screen Remote pairs automatically after discovering the temporary pairing service.
+
+Pairing-code flow:
+
+1. Open “Pair device with pairing code” on the controlled device.
+2. Switch Screen Remote to “Pairing Code.”
+3. Enter the host, pairing port, and six-digit code.
 4. Complete pairing.
-5. Use the separate connection port for the actual connection.
+
+QR codes and pairing endpoints expire. If the local network blocks mDNS discovery, use the pairing-code flow. After trust is established, use the separate connection port or mDNS connect service for the actual connection.
 
 ## mDNS connect services
 

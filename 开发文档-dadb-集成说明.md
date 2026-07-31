@@ -32,7 +32,7 @@ Screen Remote 通过 `Screen-Remote/settings.gradle.kts` 中的 `includeBuild(".
 
 - 普通 TCP ADB transport。
 - Android USB Host transport 与 USB 权限后的 ADB 连接。
-- STLS/TLS transport 升级与 Wireless Debugging 配对码流程。
+- STLS/TLS transport 升级，以及扫码配对和配对码流程共用的 Wireless Debugging pairing 协议。
 - `_adb-tls-pairing._tcp` 与 `_adb-tls-connect._tcp` mDNS 发现，包括持续 `StateFlow` 状态。
 - app 私有目录下的 ADB 身份、TLS 存储和 runtime 文件。
 - `DadbSession` 路由：一个逻辑网络 session 同时拥有兼容优先的主连接和一条共享、可重试的 delayed-ACK 流式连接；独占 USB 则把两种 route 映射到同一 transport。

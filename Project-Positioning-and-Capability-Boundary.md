@@ -14,10 +14,10 @@ The project name follows the repository, application ID, and current UI: `Screen
 
 | Location | Responsibility |
 | --- | --- |
-| Outer repository | Organizes the Android app subrepository, external dependencies, and `external/wiki/`. |
+| Outer repository | Organizes the Android app subrepository, external dependencies, and `external/wiki-android/`. |
 | `Screen-Remote/` | Independently buildable Android application repository. |
 | `external/dadb/` | Gradle included build that provides dadb, Android transports, and the device-side helper. |
-| `external/wiki/` | Long-lived user and developer documentation. |
+| `external/wiki-android/` | Long-lived Android user and developer documentation. |
 
 The app subrepository and outer repository are separate Git worktrees. Code, external dependencies, and wiki edits must not be mixed in an unconfirmed write.
 

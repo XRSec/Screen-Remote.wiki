@@ -8,6 +8,7 @@ This page defines the Compose visual and layout baseline for Screen Remote. The 
 
 - `core/common/constants/CoreUiConstants.kt`: `IosDesignTokens`, `AppDimens`, and `AppTextSizes`.
 - `core/designsystem/component/`: shared dialog, section, selector, and dropdown primitives.
+- `core/designsystem/component/CommonDropdownMenuComponents.kt`: shared popup presentation; each caller owns anchor-relative placement.
 - `feature/session/ui/component/SessionDialogRows.kt`: session form rows.
 - `feature/session/ui/component/SessionDialogTextFields.kt`: session input rows.
 - `feature/settings/ui/SettingsComponents.kt`: settings sections and rows.
@@ -83,10 +84,19 @@ These are the durable conclusions from the former Edit Session Dialog layout not
 
 Compact density is an explicit current choice: Settings items and Edit Session form rows remain `40.dp`. Management search fields, command input, and compact action buttons use a `38.dp` height and `18.dp` corner. Do not expand them back to the `48.dp` Material default automatically, and do not apply the management-control height to Settings form rows.
 
+### Anchored menus and popups
+
+- `IOSStyledDropdownMenu` owns popup appearance, sizing, elevation, and dismissal behavior. Its caller must provide the offset because the caller owns the anchor geometry and opening direction.
+- Derive vertical placement from the anchor's real size token. A menu below a standard Settings or Edit Session row uses `AppDimens.listItemHeight`; an outer container that already positions the menu uses zero, and a menu designed to open upward uses the relevant negative control-height token.
+- Do not use visually guessed constants such as `80.dp`, `100.dp`, or `108.dp` to move a popup below a `40.dp` control. Such offsets create device-dependent gaps and can place the menu over unrelated list content.
+- Select alignment from the anchor edge (`TopEnd`, `BottomStart`, and so on), then verify the expanded state inside scrolling dialogs and at compact window sizes. The popup must stay adjacent to its control without depending on the rows that happen to follow it.
+- Popup surface color represents an overlay level. It does not change the underlying selector structure: option groups and result lists remain card surfaces, while search fields and compact filter buttons may use `surfaceVariant`.
+
 ### Page families
 
 - Home session cards: `120.dp` high, `12.dp` corner, `2.dp` shadow, `16.dp` page horizontal padding, and `16.dp` card spacing. Colored cards express Home identity and do not replace theme semantic colors.
 - Settings and Edit Session: use `DialogPage`, `SectionCard`, and shared rows. Settings cards and sections inside Edit Session both use `12.dp`; form rows remain `40.dp`.
+- Codec selectors: encoder and decoder option groups and result lists use the card `surface`; search fields and compact filter controls use `surfaceVariant`. The page background, card content, compact controls, and popup overlay must remain separate semantic levels in both themes.
 - Management: the shared page frame occupies `98%` of the window width; its detail content occupies `95%` of the window and shares the top row inside that frame. The frame clips its bottom corners to `12.dp`. Ordinary and top cards use `SessionManagementCardShape` (`12.dp`). Search and action controls use `SessionManagementControlHeight` (`38.dp`) and `SessionManagementControlShape` (`18.dp`). Status badges and pills are exempt from this corner rule.
 - Shadows distinguish hierarchy rather than decorate: Settings cards normally use `0.5.dp`, ordinary management cards are flat (`0.dp`) inside the shared frame, Home session cards use `2.dp`, and overlays such as the drawer may use more.
 

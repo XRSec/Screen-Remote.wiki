@@ -11,7 +11,7 @@ Screen-Remote/                 outer repository: wiki, scripts, and reference pr
 ├── Screen-Remote/             Android application subrepository
 │   └── app/                   the current single application module
 ├── external/dadb/             local included build: ADB protocol and Android transports
-└── external/wiki/             long-lived documentation
+└── external/wiki-android/     long-lived Android documentation
 ```
 
 Application Kotlin code lives under `Screen-Remote/app/src/main/java/com/screen/remote/android/`. Native code and packaged assets live in the same module under `src/main/cpp/` and `src/main/assets/`. `external/dadb` has separate ownership; the main application consumes only its public capabilities.

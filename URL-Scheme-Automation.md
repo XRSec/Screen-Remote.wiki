@@ -32,7 +32,7 @@ Screen Remote 通过可浏览的 `screen-remote://` URL Scheme 接收外部应�
 
 `maxSize`、`videoBitRate`、`maxFps`、`videoEncoder`、`videoDecoder`、`audio`、`audioBitRate`、`audioEncoder`、`audioDecoder`、`gameMode`、`compatibilityMode`、`fullScreen`、`floatingBall`、`hardwareDecoding`、`screenRotationPolicy`、`clipboard`、`turnScreenOff`、`powerOffOnClose`、`cleanupOnDisconnect`、`stayAwake`、`keepDeviceAwake`、`showTouches`、`ignoreVideoEncoderConstraints`、`displayId`、`newDisplayEnabled`、`newDisplay`、`virtualDisplaySystemDecorations`、`preserveVirtualDisplayContent`、`startApp`、`codecOptions` 与 `tunnelMode`。`screenRotationPolicy` 接受 `none`、`local` 或 `target`。
 
-兼容别名为 `enableAudio`、`useFullScreen`、`showFloatingBall`、`enableHardwareDecoding`、`clipboardSync`。参数名忽略大小写并归一到权威名称；路由、selector 和枚举值保持大小写敏感。布尔值接受 `on/true/1/yes` 与 `off/false/0/no`。开启 `compatibilityMode` 后，音频与自动剪贴板同步始终关闭。
+兼容别名为 `enableAudio`、`useFullScreen`、`showFloatingBall`、`enableHardwareDecoding`、`clipboardSync`。参数名忽略大小写并归一到权威名称；路由、selector 和枚举值保持大小写敏感。布尔值接受 `on/true/1/yes` 与 `off/false/0/no`。开启 `compatibilityMode` 后音频始终关闭，自动剪贴板同步仍遵循 `clipboard` 开关。
 
 可修改的全局设置为 `debugmode`、`activitylog`、`audiolog`、`videolog`、`controllog`、`eventlog`、`shelllog`、`managementlog`、`haptic`、`performancestats`、`autoupdate`、`updatechannel`、`theme` 与 `language`。枚举值分别为 `stable|prerelease`、`system|light|dark`、`auto|chinese|english`。
 

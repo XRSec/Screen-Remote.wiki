@@ -33,6 +33,6 @@ This section is for users. It explains how to connect devices, create sessions, 
 ## Before you begin
 
 - USB is usually the most stable connection method but requires device authorization.
-- Use the pairing-code flow for Wireless Debugging.
+- Wireless Debugging supports QR pairing and pairing-code entry.
 - A session may enter remote control or only the ADB management state.
 - Management features depend on ADB and do not require a working remote video stream.

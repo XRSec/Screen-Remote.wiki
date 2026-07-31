@@ -8,6 +8,7 @@
 
 - `core/common/constants/CoreUiConstants.kt`：`IosDesignTokens`、`AppDimens` 与 `AppTextSizes`。
 - `core/designsystem/component/`：dialog、section、selector、dropdown 等共享原语。
+- `core/designsystem/component/CommonDropdownMenuComponents.kt`：共享 popup 外观；每个调用方负责相对锚点定位。
 - `feature/session/ui/component/SessionDialogRows.kt`：会话表单行。
 - `feature/session/ui/component/SessionDialogTextFields.kt`：会话输入行。
 - `feature/settings/ui/SettingsComponents.kt`：设置页 section 与 row。
@@ -83,10 +84,19 @@
 
 紧凑密度是当前明确选择：设置项与编辑会话表单行保持 `40.dp`。管理页搜索框、命令输入和紧凑操作按钮使用 `38.dp` 高度与 `18.dp` 圆角。不要因为通用 Material 默认值而把它们自动扩回 `48.dp`，也不要把管理控件的高度套到设置表单行。
 
+### 锚定菜单与 Popup
+
+- `IOSStyledDropdownMenu` 负责 popup 的外观、尺寸、阴影和关闭行为；调用方拥有锚点几何与展开方向，因此必须显式提供 offset。
+- 纵向位置应从锚点的真实尺寸 token 推导。位于标准设置行或编辑会话行下方的菜单使用 `AppDimens.listItemHeight`；外层容器已经完成定位时使用零偏移；设计为向上展开时使用对应控件高度的负 token。
+- 不得用 `80.dp`、`100.dp`、`108.dp` 等目测常量把 popup 推到 `40.dp` 控件下方。这类偏移会产生依赖设备的空隙，也可能让菜单覆盖无关列表内容。
+- 根据锚点边缘选择 alignment（如 `TopEnd`、`BottomStart`），并在可滚动 dialog 与紧凑窗口中检查展开状态。菜单必须紧邻触发控件，不能依赖其后恰好出现的列表行定位。
+- Popup 表面色属于浮层层级，但不会改变下方 selector 的结构：选项分组与结果列表仍使用 card 表面，搜索框和紧凑筛选按钮可以使用 `surfaceVariant`。
+
 ### 页面系列
 
 - 首页会话卡片：高度 `120.dp`、圆角 `12.dp`、阴影 `2.dp`、页面水平 padding `16.dp`、卡片间距 `16.dp`。彩色卡片是首页身份表达，不替换主题语义色。
 - 设置与编辑会话：使用 `DialogPage`、`SectionCard` 和共享 row；设置 card 与编辑会话内部 section 均为 `12.dp`，表单行保持 `40.dp`。
+- 编解码器选择器：编码器与解码器的选项分组、结果列表使用 card `surface`；搜索框和紧凑筛选控件使用 `surfaceVariant`。页面背景、内容 card、紧凑控件与 popup 浮层在两种主题下都必须保持独立语义层级。
 - 管理功能：共享页面框架占窗口宽度 `98%`，detail 内容占窗口宽度 `95%`，并与 top row 一起位于该框架内；框架底部圆角裁剪为 `12.dp`。普通 card 和顶部 card 使用 `SessionManagementCardShape`（`12.dp`）；搜索与操作控件使用 `SessionManagementControlHeight`（`38.dp`）和 `SessionManagementControlShape`（`18.dp`）。状态 badge 和胶囊不受此圆角约束。
 - 阴影用于区分层级而非装饰：设置 card 通常为 `0.5.dp`，共享框架内的普通管理 card 为扁平 `0.dp`，首页会话卡片为 `2.dp`，drawer 等覆盖层可以更高。
 

@@ -32,7 +32,7 @@ Screen Remote uses the local dadb `2.0.0` included build through `includeBuild("
 
 - Ordinary TCP ADB transport.
 - Android USB Host transport and ADB connection after USB permission.
-- STLS/TLS transport upgrade and Wireless Debugging pairing-code flow.
+- STLS/TLS transport upgrade and Wireless Debugging pairing protocol used by both QR and pairing-code flows.
 - `_adb-tls-pairing._tcp` and `_adb-tls-connect._tcp` mDNS discovery with continuous `StateFlow` state.
 - ADB identity, TLS storage, and runtime files under an app-private root.
 - `DadbSession` routing: a logical network session owns a compatibility-first primary connection plus one shared/retryable delayed-ACK streaming connection; exclusive USB maps both routes to one transport.

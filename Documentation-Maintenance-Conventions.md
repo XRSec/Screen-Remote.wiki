@@ -11,7 +11,7 @@
 - Remove clearly obsolete information from primary navigation.
 - Do not maintain parallel technical Markdown sets in both the wiki and `docs`; consolidate maintained technical material in the wiki.
 - Prefer root-level GitHub Wiki page names rather than subdirectory links.
-- The wiki repository is always the outer project root's `external/wiki/` directory. Do not create wiki documentation in the `Screen-Remote/` app subrepository.
+- The Android wiki repository is always the outer project root's `external/wiki-android/` directory. Do not create wiki documentation in the `Screen-Remote/` app subrepository.
 
 ## File and title naming
 

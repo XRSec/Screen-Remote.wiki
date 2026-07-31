@@ -6,9 +6,9 @@
 
 ADB is active, but the scrcpy video/control path has not reached its working state. Check session parameters, `scrcpy-server` startup, and whether the target accepts the selected display configuration.
 
-## Why use a pairing code for Wireless Debugging instead of only a QR code?
+## How should I choose between pairing code and QR pairing for Wireless Debugging?
 
-Application-level Android support for the complete mDNS pairing flow is limited. The pairing-code path is generally more reliable.
+Both pairing code and QR pairing are supported. QR pairing is the normal workflow when the controller can discover the target's temporary pairing service through mDNS; pairing code remains the fallback when QR scanning or mDNS discovery is blocked in your network.
 
 ## Can I use IPv6 addresses?
 

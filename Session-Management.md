@@ -13,6 +13,7 @@ A session is the basic unit in Screen Remote. It describes one device connection
 - Resolution, bitrate, and frame rate.
 - Audio, screen-off, stay-awake, and related options.
 - Display settings such as full-screen mode.
+- Optional Start App package and shell password for pre-launching an app when control starts (shell password is used only to support privileged start commands when needed).
 
 ## Common operations
 
@@ -45,6 +46,7 @@ The app converts these values to `usb:<serial>`, `tcp:<host>:<port>`, or `mdns:<
 - `turnScreenOff`: turns off the target display during remote control.
 - Audio: enable only when needed.
 - Full-screen mode: use for true full screen or stronger background retention.
+- Start App: launch a package name automatically when the session starts. If the start command requires privileges, the optional shell password field can be used to retry with elevated execution.
 
 ## Game mode
 

@@ -38,6 +38,8 @@
 - 交互终端：`openPtyShellStream()`，失败时由实现决定是否回退 raw stream。
 - scrcpy 专用 server/forward 编排仍归 `ConnectionLifecycle`，不要塞进通用 Shell manager。
 
+会话启动流程会把 `ScrcpyConfig` 中的 `startAppShellPassword` 传入 `AdbConnection`。当启动应用命令在权限/Root 场景下执行失败且命令本身未包含 `su` 时，系统会尝试 `echo <password> | su -c <command>` 进行重试，并在日志中对密码进行脱敏。
+
 ## 接入检查
 
 - 这是会话事实、跨模块通知、遥测，还是单纯函数返回值？

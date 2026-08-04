@@ -31,6 +31,7 @@ New-session parameters include `name`, `address`, `color`, `profileId`, `useProf
 Remote-control URLs support:
 
 `maxSize`, `videoBitRate`, `maxFps`, `videoEncoder`, `videoDecoder`, `audio`, `audioBitRate`, `audioEncoder`, `audioDecoder`, `gameMode`, `compatibilityMode`, `fullScreen`, `floatingBall`, `hardwareDecoding`, `screenRotationPolicy`, `clipboard`, `turnScreenOff`, `powerOffOnClose`, `cleanupOnDisconnect`, `stayAwake`, `keepDeviceAwake`, `showTouches`, `ignoreVideoEncoderConstraints`, `displayId`, `newDisplayEnabled`, `newDisplay`, `virtualDisplaySystemDecorations`, `preserveVirtualDisplayContent`, `startApp`, `codecOptions`, and `tunnelMode`. `screenRotationPolicy` accepts `none`, `local`, or `target`.
+`startApp` is intentionally the only app-launch control accepted in remote-control URLs; the shell password for app launch is not currently exposed in URL parameters and must be configured in the session editor.
 
 Compatibility aliases are `enableAudio`, `useFullScreen`, `showFloatingBall`, `enableHardwareDecoding`, and `clipboardSync`. Parameter names are normalized case-insensitively to their canonical names; routes, selectors, and enum values remain case-sensitive. Boolean values accept `on/true/1/yes` and `off/false/0/no`. Enabling `compatibilityMode` always disables audio, while automatic clipboard synchronization continues to follow the `clipboard` toggle.
 

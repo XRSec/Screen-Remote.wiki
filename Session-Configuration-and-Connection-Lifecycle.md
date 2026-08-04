@@ -23,6 +23,7 @@ This page defines ownership for persisted configuration, device capabilities, co
 ## Configuration and capability rules
 
 - `ScrcpyConfig` expresses user intent only, including display, media, control, and `ScrcpyTunnelMode`.
+- `ScrcpyConfig` also carries start-app launch settings (`startApp`, `startAppShellPassword`) for launching an app on session start; password material is kept as part of the session config and fed into the active ADB connection setup.
 - `DeviceCapabilityCache` represents remote encoders and final automatic selections only; changing the device serial resets it as a whole.
 - Explicit user choices outrank automatic cache values. The cache is used only when the choice is empty.
 - Codec detection and temporary decoder fallback must not silently rewrite user selections.
@@ -64,7 +65,8 @@ Explicit stop and failure-triggered reconnection have different semantics:
 2. Process `RequestCleanup` so the session deterministically reaches `Idle` and clears component state.
 3. Stop media, health monitoring, and the controller.
 4. Under the lifecycle mutex, close sockets and shell resources, remove the forward, and terminate the server for the current SCID.
-5. Stop session monitoring and event processing and release session references.
+5. Clear active connection shell context (including any configured start-app shell password) before dropping session references.
+6. Stop session monitoring and event processing and release session references.
 
 When connection work is cancelled, created scrcpy resources are reclaimed in a `NonCancellable` region before `CancellationException` continues upward. Do not record user cancellation as an ordinary failure, and do not require a generated device id before cleanup can run.
 

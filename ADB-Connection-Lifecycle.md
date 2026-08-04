@@ -26,14 +26,15 @@ This page defines responsibilities among the ADB connection pool, primary and st
 
 ## Primary and streaming lanes
 
-The network connector creates a `DadbSession` with an immediately available primary Dadb using `withDelayedAck=false`. After primary verification succeeds, it warms one background streaming route whose Dadb uses `withDelayedAck=true`. Concurrent callers of `DadbSession.route(STREAMING)` share that creation attempt; a failed attempt can be retried without closing the primary route. Closing the logical session releases both physical connections. USB is exclusive, so its `DadbSession` has one Dadb and maps both routes to that same transport.
+The network connector creates a `DadbSession` with an immediately available primary Dadb using `withDelayedAck=false`. After primary verification succeeds, it warms one background streaming route whose Dadb uses `withDelayedAck=true`. Concurrent callers of `DadbSession.route(STREAMING)` share that creation attempt; a failed attempt can be repeated without closing the primary route. If streaming is unavailable for the session due to routing/handshake/connection failures, the code falls back to PRIMARY and keeps the same connection ownership. Closing the logical session releases both physical connections. USB is exclusive, so its `DadbSession` has one Dadb and maps both routes to that same transport.
 
 `AdbConnection` keeps ordinary commands, management shell, file/helper work, and ordinary TCP port forwarding on the primary route. scrcpy server upload/start, localabstract sockets, scrcpy forwarding, and remote encoder detection request the streaming route. Streaming forward state has its own registry so closing or replacing one lane does not lose ownership of the other lane's forwards.
 
 Consequences:
 
 - Delayed ACK is a lane or negotiated capability, no longer a pair of mutually exclusive “remote” and “management” product profiles.
-- `supportsDelayedAck()` reports delayed-ACK support only after the streaming route is ready; it must not block to create the route or infer screen ownership.
+- `supportsDelayedAck()` reports delayed-ACK support only after the streaming route is ready and streaming is not force-fallen back to primary; it must not block to create the route or infer screen ownership.
+- A streaming lane failure that downgrades to PRIMARY disables delayed-ack usage for the current connection while preserving active ordinary lanes and avoiding session teardown.
 - Ordinary and streaming work must call the matching API. A one-shot management command does not create the secondary lane, while scrcpy waits for the shared warmed route when it reaches a streaming operation.
 
 ## Foreground heartbeat

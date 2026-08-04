@@ -35,7 +35,7 @@ Screen Remote 通过 `Screen-Remote/settings.gradle.kts` 中的 `includeBuild(".
 - STLS/TLS transport 升级，以及扫码配对和配对码流程共用的 Wireless Debugging pairing 协议。
 - `_adb-tls-pairing._tcp` 与 `_adb-tls-connect._tcp` mDNS 发现，包括持续 `StateFlow` 状态。
 - app 私有目录下的 ADB 身份、TLS 存储和 runtime 文件。
-- `DadbSession` 路由：一个逻辑网络 session 同时拥有兼容优先的主连接和一条共享、可重试的 delayed-ACK 流式连接；独占 USB 则把两种 route 映射到同一 transport。
+- `DadbSession` 路由：一个逻辑网络 session 同时拥有主连接和一条共享、可重试的 delayed-ACK 流式连接。若本 session 的流式 route 在路由建立/握手阶段失败，可回退到主连接继续运行，且不改变 transport 身份与连接所有权。
 - 流式 shell 协商在对端接受时使用 `shell_v2`；对端不支持该 feature，或声明支持却拒绝打开服务时，自动降级到旧版 `shell:`，并在本连接内记住拒绝。旧版协议会把 stderr 合并到 stdout，且不携带退出状态，因此 EOF 时合成退出码 `0`；PTY shell 仍要求 `shell_v2`。
 - 内置 helper 提供类型化设备管理快照、结构化应用信息与图标、目录列表、进程快照、远端文本注入、按请求输出 JPEG 帧的截图流，以及逐事件确认的实时触摸流；截图后端包括 `DisplaySurface` 与 `SurfaceControl`。
 - 共享 helper 协议版本为 `1.4.2`，稳定路径是 `/data/local/tmp/dadb-helper.jar`。`prepareRemoteDadbHelper()` 通过 `HelperVersionMain` 校验已安装 JAR：版本匹配时直接复用，文件缺失或版本不符时上传并再校验一次；各功能 helper 不再各自维护远端 JAR 或上传规则。

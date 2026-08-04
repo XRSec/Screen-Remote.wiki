@@ -28,7 +28,8 @@ Version numbers on this page are read from current build files, never inferred f
 The build also:
 
 - builds `external/dadb/dadb-helper`, synchronizes `dadb-helper.jar` into app-generated assets, and verifies the same versioned helper before remote feature use;
-- produces ABI outputs for `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`, plus a universal APK;
+- produces ABI outputs for `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`, plus a universal APK by default;
+- supports overriding ABI outputs with `-PTARGET_ABI=<comma-separated ABIs>`, for example `-PTARGET_ABI=arm64-v8a,armeabi-v7a`;
 - verifies the bundled scrcpy server SHA-256 before `preBuild` and `check`; and
 - no longer builds app-local JNI code; adb command execution uses `dev.mobile:dadb` APIs directly.
 
@@ -40,6 +41,7 @@ Run from the `Screen-Remote/` app subrepository:
 ./gradlew assembleDebug
 ./gradlew testDebugUnitTest
 ./gradlew :app:verifyScrcpyServerVersion
+./gradlew assembleDebug -PTARGET_ABI=arm64-v8a,armeabi-v7a
 ```
 
 `assembleDebug` validates a complete debug APK build. `testDebugUnitTest` runs local JVM tests. For a boundary-specific change, run focused tests first, then broaden to the full unit suite and debug build.

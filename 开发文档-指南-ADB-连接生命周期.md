@@ -26,14 +26,15 @@
 
 ## 主 lane 与流式 lane
 
-网络 connector 创建 `DadbSession`：主 Dadb 使用 `withDelayedAck=false` 并立即可用。主路验证成功后，后台预热一条使用 `withDelayedAck=true` 的流式 route。并发调用 `DadbSession.route(STREAMING)` 共享同一次创建；创建失败后可重试，不关闭主 route。关闭逻辑 session 时统一释放两条物理连接。USB 是独占 transport，因此它的 `DadbSession` 只有一个 Dadb，两种 route 都映射到同一连接。
+网络 connector 创建 `DadbSession`：主 Dadb 使用 `withDelayedAck=false` 并立即可用。主路验证成功后，后台预热一条使用 `withDelayedAck=true` 的流式 route。并发调用 `DadbSession.route(STREAMING)` 共享同一次创建；创建失败后可重试，不关闭主 route。主连接建立但流式 route 握手/创建失败时，连接会回退到主 route 并继续保有本 session 的所有权。关闭逻辑 session 时统一释放两条物理连接。USB 是独占 transport，因此它的 `DadbSession` 只有一个 Dadb，两种 route 都映射到同一连接。
 
 `AdbConnection` 将普通命令、management shell、文件/helper 操作与普通 TCP 端口转发留在主 route；上传/启动 scrcpy server、localabstract sockets、scrcpy forward 和远程 encoder 探测请求流式 route。流式 forward 使用独立 registry，以保持两条 lane 各自的资源所有权。
 
 因此：
 
 - delayed-ACK 是 lane/协商能力，不再是“远控连接”和“管理连接”两种互斥产品画像。
-- `supportsDelayedAck()` 只在流式 route 已就绪时报告 delayed-ACK 能力；它不会为查询而阻塞建链，也不能用于推断页面所有权。
+- `supportsDelayedAck()` 只在流式 route 已就绪且未回退到主路时报告 delayed-ACK 能力；它不会为查询而阻塞建链，也不能用于推断页面所有权。
+- 流式 lane 因连接错误回退后，连接本身不再使用 delayed-ACK；后续该 session 的 scrcpy/ADB 流量仍在主 route 完成，且不会立即销毁 session 重建。
 - 普通与流式工作必须选择相应 API。单次 management 命令不创建副 lane；scrcpy 到达流式操作时等待共享的预热 route。
 
 ## 前台心跳

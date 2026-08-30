@@ -38,7 +38,9 @@ Choose an entry point:
 - Interactive terminal: `openPtyShellStream()`; the implementation may fall back to a raw stream on failure.
 - scrcpy-specific server and forward orchestration remains in `ConnectionLifecycle`, not the generic Shell manager.
 
-For session launch, `AdbConnection` can receive an optional `startAppShellPassword` from `ScrcpyConfig`. If start-app shell execution fails with permission/root indicators and the command is not already using `su`, execution is retried as `echo <password> | su -c <command>`, while keeping `command`-text logging redacted.
+For session launch, `AdbConnection` receives an optional `shellPassword` from `ScrcpyConfig`. `shellPassword` is forwarded to start-app and compatibility launch commands only when those call sites explicitly request privileged execution (`useShellPassword = true`).
+
+The connection setup path no longer performs a general "retry with `echo <password> | su -c <command>`" fallback for unrelated commands; execution attempts now decide whether to use `su` on a per-call basis.
 
 ## Integration checklist
 

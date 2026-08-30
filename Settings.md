@@ -11,6 +11,7 @@ Settings contains app-wide preferences and maintenance tools. Session-specific o
 - **Custom Commands**: define quick shell commands used by the command section in management mode. You can add, rename, reorder, and delete entries, and choose whether they replace the built-in quick command list.
 - **Backup & Restore**: export settings, sessions, groups, pairing metadata, and ADB keys to JSON, or import a backup. Import replaces the current data, so export a fresh backup first.
 - **Floating Ball Haptic Feedback**: controls vibration for floating-ball gestures and buttons; it does not show or hide the ball.
+- **Allow Screen Capture**: allow screenshot and screen recording for the app window. When off, the app applies `FLAG_SECURE` to block both.
 - **Show FPS & Network Rates**: shows decoded/rendered FPS, video bitrate, and app network transmit/receive rates during scrcpy sessions. It is off by default and takes effect without reconnecting.
 - **Language**: follow the system language, use Chinese, or use English.
 - **About**: view version, project, support information, update controls, and telemetry diagnostics.

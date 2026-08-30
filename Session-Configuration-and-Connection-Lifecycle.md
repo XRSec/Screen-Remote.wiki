@@ -23,7 +23,7 @@ This page defines ownership for persisted configuration, device capabilities, co
 ## Configuration and capability rules
 
 - `ScrcpyConfig` expresses user intent only, including display, media, control, and `ScrcpyTunnelMode`.
-- `ScrcpyConfig` also carries start-app launch settings (`startApp`, `startAppShellPassword`) for launching an app on session start; password material is kept as part of the session config and fed into the active ADB connection setup.
+- `ScrcpyConfig` also carries start-app launch settings (`startApp`, `shellPassword`) for launching an app on session start; password material is kept as part of the session config and fed into the active ADB connection setup.
 - `DeviceCapabilityCache` represents remote encoders and final automatic selections only; changing the device serial resets it as a whole.
 - Explicit user choices outrank automatic cache values. The cache is used only when the choice is empty.
 - Codec detection and temporary decoder fallback must not silently rewrite user selections.

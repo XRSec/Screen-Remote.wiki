@@ -107,6 +107,23 @@ The management terminal uses the fixed dark background `#18181A` under both ligh
 ### Color and typography
 
 - Page, dialog, header, card, and divider levels must be distinct but restrained.
+
+## Miuix Design System Integration (0.9.3)
+
+Screen Remote features a comprehensive UI migration from Material3 to Miuix (`top.yukonga.miuix.kmp` 0.9.3) across all core modules:
+- **Settings (Phase 1)**: Settings home, appearance, language, about, log management, custom commands, backup/restore, and ADB keys.
+- **Design System Primitives (Phase 2)**: Shared components (`CommonSectionComponents`, `GroupSelectorDialogContent`, `HelpComponents`, `LogViewerDialog`, `TreeNode`, `TagFilterDialog`).
+- **Session UI (Phase 3)**: `SessionCard`, `FirstSessionWelcomeCard`, `AddSessionDialog`, and `SessionListScreen`.
+- **Device Discovery & Pairing (Phase 4)**: `DevicePairingDialog`, `AddDeviceDialog`, `UsbDeviceDialog`, and `DeviceManagementContent`.
+- **Remote Display & Management Subpages (Phase 5)**: `ConnectionStateOverlay`, command pages, apps UI, port forwarding cards, and latency test pages.
+
+The root theme wrapper is `ScreenRemoteMiuixTheme`, while selected Material3 fallbacks (such as `Icon`, `IconButton`, `CircularProgressIndicator`, `OutlinedTextField`, `Surface`, `FloatingActionButton`, `FilterChip`, and `Badge`) are retained where Miuix lacks direct equivalents or for specialized overlay surfaces.
+
+### Miuix & iOS Hybrid Interaction Tokens
+- **Unified Row Heights**: Setting list rows and preference cards strictly enforce a uniform height of `40.dp` (`AppDimens.listItemHeight`), maintaining consistent visual cadence without vertical clutter.
+- **iOS-Style Switches (`IOSSwitch`)**: Standardizes on `IOSSwitch` across settings and preference dialogs to deliver tactile, predictable switch feedback.
+- **Action Slots & Badges**: Interactive preference rows employ concise status badges and explicit action buttons (`配置`, `一键激活`, `前往开启`) rather than overflowing verbose descriptions, avoiding awkward line wrapping.
+- **Fail-Fast & Rollback Pattern**: Toggles controlling privileged capabilities (Root helper, Accessibility auto-auth) execute immediate preflight/postflight verification; if unverified or denied, the toggle immediately springs back to `false` with user feedback instead of displaying a false positive.
 - Use accent color only for clear actions or states, not large decorative areas.
 - Prefer `MaterialTheme` and project tokens; feature pages must not hard-code colors.
 - User-visible strings come from bilingual text objects; see [Bilingual Text and Copy](Bilingual-Text-and-Copy).

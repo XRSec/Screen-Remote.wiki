@@ -20,9 +20,10 @@ The remote-control screen displays the target video and sends touch, key, text, 
 
 ## Touch, keys, and text
 
-Touch gestures on the video surface are forwarded to the target display. The remote-control path also supports Back, Home, Recents, text input, and clipboard paste. A one-character basic ASCII commit uses direct text injection; multi-character or non-ASCII text uses the clipboard path so Chinese, Emoji, newlines, and special characters are preserved.
-
-Clipboard sync uses the scrcpy control channel. Android or the foreground app may still refuse clipboard reads or paste into protected fields.
+Touch gestures on the video surface are forwarded to the target display. Mouse wheel scrolling (both horizontal and vertical) is encoded as 16-bit signed fixed-point control events. The remote-control path also supports Back, Home, Recents, text input, and clipboard paste:
+- A one-character basic ASCII commit uses direct text injection; multi-character or non-ASCII text uses the clipboard path so Chinese, Emoji, newlines, and special characters are preserved.
+- Key events are queued through a dedicated FIFO Channel and executed via atomic two-phase actions (DOWN then UP), preventing out-of-order execution or stuck modifiers during rapid typing.
+- Clipboard sync uses the scrcpy control channel. Android or the foreground app may still refuse clipboard reads or paste into protected fields.
 
 ## Floating ball and menu
 
@@ -34,6 +35,12 @@ When the floating ball is enabled for the session:
 - Continue holding without moving to capture a target-device screenshot.
 
 The menu provides Back, Home, Recents, keyboard input, file upload, layout inspection, target-resolution adaptation/restoration, and disconnect. Haptic feedback is controlled separately in [Settings](Settings).
+
+### Display controls and decoupled modes
+
+- **Notification Panel Pull-down**: Expanding the remote notification panel operates independently from mirroring and screen state, preventing accidental mode resets.
+- **Mirror Mode vs. Black Screen Mode**: Mirror mode (rendering remote video) and Black Screen Mode (turning off the remote physical display to save battery/reduce heat) are independently toggled and do not interfere with each other.
+- **Session Orientation Restoration**: When exiting a remote control session, the controller activity orientation policy is automatically restored to `SCREEN_ORIENTATION_USER`, preventing the host device from remaining locked in an unwanted landscape or portrait orientation.
 
 ## Performance overlay
 

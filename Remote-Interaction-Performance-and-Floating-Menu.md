@@ -18,6 +18,12 @@ MotionEvent -> RemoteTouchEventDispatcher -> ControlViewModel
 
 `ScrcpyControllerTransport` has one dedicated sender loop that serializes control-socket writes. Each pointer retains only its latest unsent MOVE. Ordered messages such as DOWN, UP, key, text, and clipboard flush all pending MOVE values before entering the ordered queue. Stale positions may be dropped, but the last position cannot cross a state barrier.
 
+Key control transport invariants include:
+- **Queue Bounding & Backpressure**: The control queue enforces `MAX_PENDING_CONTROL_MESSAGES = 256`. When the queue is saturated under network strain, droppable messages (such as intermediate MOVE events) are discarded while state-barrier messages return queue-full errors rather than leaking memory.
+- **Socket Unavailable Retention**: If the control socket is temporarily not ready or reconnecting, non-droppable messages (`shouldRetryIfSocketUnavailable = true`, including keys, text, and Down/Up transitions) are held at the head of the queue (`waitingForControlSocket = true`) and polled until the socket is restored, preventing command drops.
+- **Scroll Event Encoding**: Mouse wheel scrolling (`ScrollMessage`) converts horizontal and vertical float offsets to 16-bit signed fixed-point values (`encodeSignedFixedPoint16(value / 16f)`), clamping to `[-1.0, 1.0]` and mapping to `[-32768, 32767]`.
+- **Keyboard FIFO Channel & Two-Phase Actions**: Key events dispatched from the Compose UI flow through a dedicated Kotlin Coroutine FIFO Channel. Key presses and releases are sent as strictly ordered atomic pairs (DOWN followed by UP) to prevent key-up reordering under fast typing.
+
 Game mode adds a global `5ms` minimum MOVE interval and ensures the target observes at least `20ms` between DOWN and UP; DOWN is never delayed. The control sender and video decoder use dedicated threads at display scheduling priority. None of these optimizations changes the video → optional audio → control socket connection order.
 
 The control socket uses blocking reads without a timeout, with sending and device-message reception in separate execution domains. Idle keepalive and non-droppable messages such as clipboard must share the same ordering model as MOVE coalescing.
@@ -33,7 +39,7 @@ Compatibility mode uses a separate single-pointer live-touch stream from the sha
 - Repeated switches to the same Surface object are deduplicated so Compose recomposition does not repeat `setOutputSurface()`.
 - Both `SurfaceView` and `TextureView` use the same click-gesture tracker. A handled, single-pointer gesture that remains within Android touch slop calls `performClick()` for accessibility; movement, cancellation, and multi-pointer gestures remain remote touch input and do not become clicks.
 - Controller/remote orientation and aspect-ratio decisions use the actual Compose window container size, including multi-window changes, instead of configuration `screenWidthDp`/`screenHeightDp`.
-- Rotation policy is explicit: None preserves the activity's original orientation policy; Local sets `SCREEN_ORIENTATION_UNSPECIFIED` and sends `TYPE_ROTATE_DEVICE` when portrait/landscape orientations differ; Target follows the remote frame with portrait or sensor-landscape restrictions.
+- Rotation policy is explicit: None preserves the activity's original orientation policy; Local sets `SCREEN_ORIENTATION_UNSPECIFIED` and sends `TYPE_ROTATE_DEVICE` when portrait/landscape orientations differ; Target follows the remote frame with portrait or sensor-landscape restrictions. On session termination, the controller Activity resets orientation to `SCREEN_ORIENTATION_USER`, ensuring the host device returns to system user preferences rather than remaining locked in remote orientation.
 - Surface recreation is a rendering lifecycle concern and does not automatically trigger ADB or full scrcpy reconnection. Real decoder failures enter recovery through `SessionEvent`.
 
 ## Performance overlay

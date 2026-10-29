@@ -107,6 +107,23 @@
 ### 颜色与字体
 
 - 页面、dialog、header、card、divider 必须形成可辨认但克制的层级。
+
+## Miuix 设计系统集成 (0.9.3)
+
+Screen Remote 全面完成了从 Material3 基线向 Miuix (`top.yukonga.miuix.kmp` 0.9.3) 的 UI 迁移，覆盖全部核心模块：
+- **设置体系 (Phase 1)**：设置首页、外观、语言、关于、日志管理、自定义命令、备份恢复与 ADB 密钥。
+- **设计系统封装 (Phase 2)**：共享组件（`CommonSectionComponents`、`GroupSelectorDialogContent`、`HelpComponents`、`LogViewerDialog`、`TreeNode`、`TagFilterDialog`）。
+- **会话管理 (Phase 3)**：`SessionCard`、`FirstSessionWelcomeCard`、`AddSessionDialog` 与 `SessionListScreen`。
+- **设备发现与配对 (Phase 4)**：`DevicePairingDialog`、`AddDeviceDialog`、`UsbDeviceDialog` 与 `DeviceManagementContent`。
+- **远程控制与管理子页面 (Phase 5)**：`ConnectionStateOverlay`、命令页面、应用 UI、端口转发卡片与延迟测试页面。
+
+应用层采用 `ScreenRemoteMiuixTheme` 作为统一主题包装，同时按需保留部分 Material3 基础组件（如 `Icon`、`IconButton`、`CircularProgressIndicator`、`OutlinedTextField`、`Surface`、`FloatingActionButton`、`FilterChip`、`Badge` 等）以适配特殊浮层或 Miuix 暂缺能力。
+
+### Miuix 与 iOS 融合交互规范
+- **统一行高标准**：全应用设置卡片与常规列表行高度严格锁定为 `40.dp`（`AppDimens.listItemHeight`），维持一致的垂直视线节奏，避免布局膨胀臃肿。
+- **iOS 风格开关 (`IOSSwitch`)**：在设置与弹窗交互中全量规范使用 `IOSSwitch`，带来干脆、高对比度的触觉交互反馈，替换原有分散的原生与 Miuix 开关。
+- **紧凑 Action 槽位与状态徽章**：复杂配置行采用精简状态徽章（如不超过 5 个汉字的极简状态说明）配合显式操作按钮（`配置`、`一键激活`、`前往开启`），移除长篇提示文本，杜绝多行折行推挤右侧开关。
+- **即时前置/后置校验与回弹保护 (Fail-Fast & Rollback Pattern)**：涉及系统底层权限或特权能力的开关（如 Root 辅助、无障碍授权自动化），在用户点击时同步触发校验；若未满足开启条件或底层抛错，开关即刻回弹恢复为 `false` 并弹窗反馈，杜绝假阳性假象。
 - 强调色只用于明确可操作项或状态，不作为大面积装饰。
 - 优先使用 `MaterialTheme` 和项目 token；业务页面不硬编码颜色。
 - 用户可见文字从双语文本对象取得，规则见[双语与文案](开发文档-专题-双语设计)。

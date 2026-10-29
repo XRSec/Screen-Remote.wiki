@@ -2,13 +2,13 @@
 
 [English](Scrcpy-Server-Integration-and-Upgrade)
 
-更新日期：2026-07-22
+更新日期：2026-10-29
 
 ## 当前基线
 
-Screen Remote 当前内置官方 scrcpy server `4.1`。`app/build.gradle.kts` 是版本、下载 URL、资产路径和 SHA-256 的唯一事实源：
+Screen Remote 当前内置官方 scrcpy server `5.0.1`。`app/build.gradle.kts` 是版本、下载 URL、资产路径和 SHA-256 的唯一事实源：
 
-- `scrcpyServerVersion = "4.1"`
+- `scrcpyServerVersion = "5.0.1"`
 - 资产：`app/src/main/assets/scrcpy-server.jar`
 - 构建前校验：`:app:verifyScrcpyServerVersion`
 - 明确更新任务：`:app:updateScrcpyServer`

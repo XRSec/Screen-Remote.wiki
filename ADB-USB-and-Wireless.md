@@ -55,6 +55,27 @@ The scanner classifies each discovered endpoint as TCP or TLS by probing the ADB
 
 The list is snapshot-based while the dialog is open; users can refresh manually. Discovery requires local network permission on Android 14+.
 
+## Local ADB and Desired State Architecture
+
+Screen Remote integrates `LocalAdbManager` to configure, verify, and maintain loopback ADB instances directly on the host Android device:
+
+- **Decoupled Debugging Controls**: The system `adb_wifi_enabled` setting is strictly decoupled from `ADB_ENABLED` (USB debugging). Enabling wireless debugging will never silently toggle USB debugging. Developer Options (`DEVELOPMENT_SETTINGS_ENABLED`) and USB debugging (`ADB_ENABLED`) are managed via independent switches.
+- **Port Reflection and Loopback Probing**:
+  - Probes system properties via reflection: `service.adb.tls.port` (TLS on Android 11+) and `service.adb.tcp.port`.
+  - Verifies loopback reachability via socket connectivity (`127.0.0.1:port`) with timeout safeguards before declaring the port active.
+- **Desired State Configuration**:
+  - Settings switches (`localAdbDevSettingsEnabled`, `localAdbUsbDebugEnabled`, `localAdbWifiDebugEnabled`, `localAdbAutoConfigure`, `localAdbListenWifiState`) express declarative intent.
+  - The self-healing loop runs during app launch (`ScreenRemoteApp` / `MainActivity`) and on dynamic Wi-Fi network transitions (via `ConnectivityManager.NetworkCallback`), realigning system settings to the declared state.
+- **Fail-Fast and Rollback Protection**:
+  - UI switch toggles run synchronous verification. If a required capability is missing (e.g., toggling accessibility auto-auth when `AdbAuthAccessibilityService` is disabled in system settings, or root commands fail), the switch immediately reverts to `false` and surfaces an actionable error.
+- **Root Assistance & Silent Privileges**:
+  - When root access is available and authorized by the user, `LocalAdbManager` fixes the listening port via atomic shell execution: `setprop service.adb.tcp.port <port> && stop adbd && start adbd`.
+  - Bundles privileged setup grants: `pm grant <pkg> android.permission.WRITE_SECURE_SETTINGS`, `appops set <pkg> ACCESS_RESTRICTED_SETTINGS allow` (Android 13+), silent accessibility enablement (`settings put secure enabled_accessibility_services ...`), and permanent auth timeouts (`settings put global adb_allowed_connection_time 0`).
+- **Accessibility Auto-Authorization (`AdbAuthAccessibilityService`)**:
+  - Intercepts system USB/Wireless debugging authorization prompts.
+  - Implements multi-OEM heuristic node recognition across AOSP, MIUI/HyperOS, ColorOS, OriginOS, EMUI/HarmonyOS, and OneUI to check "Always allow" and click "Allow/OK".
+  - **Security Gate**: Protected by a time-limited lease token (`grantAuthPermit(durationMs)`). The service only acts during an active, explicit pairing or connection attempt initiated by the user; unpermitted dialogs are ignored.
+
 ## Troubleshooting split
 
 | Symptom | Check first |

@@ -57,3 +57,7 @@ Devices are checked concurrently within a round, but removal compares both the `
 - Network primary verification must complete before the streaming route is warmed; both routes keep the same endpoint and logical-session owner.
 - A protected transport must rebuild with its original TCP, USB, or mDNS identity.
 - Run dadb `DadbSessionTest`, app `ConnectionSocketOrderTest`, and `ScrcpyServiceHeartbeatMonitorTest`, plus device tests for USB detach, network loss/recovery, and delayed-ACK route setup.
+
+## Local ADB Management and Accessibility Auth
+
+Screen Remote includes `LocalAdbManager` and `AdbAuthAccessibilityService` to support running local ADB server instances and automating ADB pairing and authorization confirmations via accessibility services, improving connection success rates on restricted or headless environments.

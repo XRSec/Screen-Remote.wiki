@@ -2,7 +2,7 @@
 
 [中文](开发文档-专题-剪贴板同步)
 
-Clipboard content synchronizes bidirectionally over the scrcpy 4.1 control socket, not ADB Shell. Text is transferred as raw UTF-8 so quotes, newlines, Chinese, Emoji, and command characters are never interpreted by a shell.
+Clipboard content synchronizes bidirectionally over the scrcpy control socket, not ADB Shell. Text is transferred as raw UTF-8 so quotes, newlines, Chinese, Emoji, and command characters are never interpreted by a shell.
 
 ## Controller to target
 

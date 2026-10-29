@@ -55,6 +55,27 @@ mDNS 不是自动配对。pairing service 可触发配对提示，connect servic
 
 该列表在会话弹窗内按当前快照更新，支持手动刷新。Android 14+ 启动扫描前需要授予局域网权限。
 
+## 本机无线调试与期望状态架构
+
+Screen Remote 引入了 `LocalAdbManager`，专门负责在本机配置、验证与维护回环 ADB 服务环境：
+
+- **调试能力彻底解耦**：系统 `adb_wifi_enabled`（无线调试）与 `ADB_ENABLED`（USB 调试）实现完全物理隔离。开启无线调试绝不会暗中将 USB 调试开启。开发者选项（`DEVELOPMENT_SETTINGS_ENABLED`）与 USB 调试均配备独立的控制开关与系统读写通道。
+- **系统属性反射与回环探测**：
+  - 通过反射快速探测系统属性：Android 11+ TLS 动态端口 `service.adb.tls.port` 与传统 TCP 端口 `service.adb.tcp.port`。
+  - 结合 `127.0.0.1:port` 的 Socket 连接性探测与安全超时判定，在宣告端口激活前完成真实回路校验。
+- **期望状态对齐引擎 (Desired State Engine)**：
+  - 界面开关（`localAdbDevSettingsEnabled`、`localAdbUsbDebugEnabled`、`localAdbWifiDebugEnabled`、`localAdbAutoConfigure`、`localAdbListenWifiState`）表达声明式用户意图。
+  - 在应用启动期（`ScreenRemoteApp` / `MainActivity`）以及 Wi-Fi 网络发生漫游切换时（通过 `ConnectivityManager.NetworkCallback` 监听），系统执行自愈循环，自动将真实系统设置对齐至声明的期望状态。
+- **前置/后置校验与开关即时回弹**：
+  - UI 开关操作执行严格的同步校验链路。若底层必要条件未满足（例如在系统无障碍未启用的情况下开启无障碍自动授权，或 Root 命令执行失败），开关立即回弹为 `false`，并弹窗提示用户原因。
+- **Root 执行辅助与特权能力下发**：
+  - 在用户授权并检测到 Root 权限时，`LocalAdbManager` 通过原子 Shell 命令重启 adbd 并固定端口：`setprop service.adb.tcp.port <port> && stop adbd && start adbd`。
+  - 集成一键 Shell 特权授权：`pm grant <pkg> android.permission.WRITE_SECURE_SETTINGS`、Android 13+ 受限设置提权 `appops set <pkg> ACCESS_RESTRICTED_SETTINGS allow`、无障碍服务静默启用（`settings put secure enabled_accessibility_services ...`）以及禁用授权超时（`settings put global adb_allowed_connection_time 0`）。
+- **无障碍授权自动化服务 (`AdbAuthAccessibilityService`)**：
+  - 监控并拦截系统调试授权弹窗。
+  - 针对 AOSP、MIUI/HyperOS、ColorOS、OriginOS、EMUI/HarmonyOS、OneUI 等各大厂商 ROM 实现了启发式节点特征识别，自动勾选“一律允许”并点击“确定/允许”。
+  - **安全租期令牌机制**：采用限时令牌栅栏 (`grantAuthPermit(durationMs)`)。无障碍服务仅在应用主动发起配对或连接的短暂租期窗口内响应弹窗，杜绝任何后台非预期的恶意授权确认。
+
 ## 排障分流
 
 | 现象 | 首查 |

@@ -39,7 +39,7 @@ Canonical topic pages describe exact behavior. This page defines the product bou
 - Java/Kotlin target 21 with Android `minSdk 23`, `targetSdk 37`, and `compileSdk 37`.
 - App no longer ships `app/src/main/cpp/`-based JNI bridge code; adb execution now uses the included `dev.mobile:dadb` transport APIs.
 - `external/dadb` included build for ADB protocol, Android transports, and helper capabilities.
-- Bundled and verified scrcpy server `4.1`.
+- Bundled and verified scrcpy server `5.0.1`.
 
 See [Build and Entry Points](Build-and-Application-Entry-Points) for exact versions and commands.
 

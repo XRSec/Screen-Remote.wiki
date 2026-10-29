@@ -2,22 +2,22 @@
 
 [中文](开发文档-概览-构建与入口)
 
-Last updated: 2026-07-29
+Last updated: 2026-10-29
 
 ## Current build baseline
 
 | Item | Current value | Source of truth |
 | --- | --- | --- |
 | Gradle | `9.6.1` | `gradle/wrapper/gradle-wrapper.properties` |
-| Android Gradle Plugin | `9.3.1` | `gradle/libs.versions.toml` |
-| Kotlin | `2.4.10` | `gradle/libs.versions.toml` |
+| Android Gradle Plugin | `9.3.3` | `gradle/libs.versions.toml` |
+| Kotlin | `2.4.21` | `gradle/libs.versions.toml` |
 | Java/Kotlin target | `21` | `app/build.gradle.kts` |
 | Android SDK | `compileSdk 37` / `targetSdk 37` / `minSdk 23` | `app/build.gradle.kts` |
 | Build Tools | `37.0.0` | `app/build.gradle.kts` |
 | NDK | `30.0.15729638` | Build scripts in `external/dadb/dadb-android`. |
 | CMake | `4.1.2` | Build scripts in `external/dadb/dadb-android`. |
 | C++ | `C++17` | `external/dadb/dadb-android` |
-| scrcpy server | `4.1` with pinned SHA-256 | `app/build.gradle.kts` |
+| scrcpy server | `5.0.1` with pinned SHA-256 | `app/build.gradle.kts` |
 
 Version numbers on this page are read from current build files, never inferred from old wiki text.
 

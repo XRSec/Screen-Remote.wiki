@@ -22,7 +22,7 @@
 - For example, use `Architecture.md` and `开发文档-架构.md` for one bilingual topic.
 - The technical documentation index is `Technical-Documentation-Index.md`.
 - Use readable level-one titles without repeating the document-group prefix.
-- Keep established technical spellings such as `ADB`, `dadb`, and `scrcpy 4.1`.
+- Keep established technical spellings such as `ADB`, `dadb`, and `scrcpy`.
 - In the sidebar, use grouped headings and page links rather than plain list items for group names.
 
 ## User documentation
@@ -72,7 +72,9 @@ Synchronize the Chinese and English wiki pages when:
 
 ## Recently consolidated topics
 
-- scrcpy 4.1 upgrade and protocol adaptation
+- scrcpy 5.0.1 upgrade and protocol adaptation
+- Local ADB management, root helper, and accessibility auto-auth
+- Miuix 0.9.3 and iOS design system integration
 - dadb Android mDNS discovery
 - IPv6 sessions and endpoint handling
 - stable Surface behavior in fullscreen mode

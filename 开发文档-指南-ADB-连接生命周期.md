@@ -57,3 +57,7 @@
 - 网络主路验证必须在预热流式 route 之前完成；两条 route 保持同一 endpoint 和逻辑 session 所有者。
 - protected transport 必须按原 TCP/USB/mDNS 身份重建。
 - 运行 dadb `DadbSessionTest`、app `ConnectionSocketOrderTest` 与 `ScrcpyServiceHeartbeatMonitorTest`，并对 USB detach、网络失效/恢复和 delayed-ACK route 建立做真机验证。
+
+## 本地 ADB 管理与无障碍授权
+
+Screen Remote 引入了 `LocalAdbManager` 与 `AdbAuthAccessibilityService`，支持本地 ADB 服务实例的管理，并通过无障碍服务自动化处理 ADB 配对与授权确认，显著提升受限或无头环境下的连接成功率。

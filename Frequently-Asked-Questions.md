@@ -40,4 +40,4 @@ Restore is a replacement operation for current settings, sessions, groups, pairi
 
 ## What should I check when connection parameters fail after an upgrade?
 
-Confirm that the bundled `scrcpy-server` version matches the client implementation. The current main line bundles and supports scrcpy 4.1.
+Confirm that the bundled `scrcpy-server` version matches the client implementation. The current main line bundles and supports scrcpy 5.0.1.

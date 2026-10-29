@@ -2,13 +2,13 @@
 
 [中文](开发文档-scrcpy-升级记录)
 
-Last updated: 2026-07-22
+Last updated: 2026-10-29
 
 ## Current baseline
 
-Screen Remote currently bundles the official scrcpy server `4.1`. `app/build.gradle.kts` is the single source of truth for version, download URL, asset path, and SHA-256:
+Screen Remote currently bundles the official scrcpy server `5.0.1`. `app/build.gradle.kts` is the single source of truth for version, download URL, asset path, and SHA-256:
 
-- `scrcpyServerVersion = "4.1"`
+- `scrcpyServerVersion = "5.0.1"`
 - Asset: `app/src/main/assets/scrcpy-server.jar`
 - Pre-build verification: `:app:verifyScrcpyServerVersion`
 - Explicit update task: `:app:updateScrcpyServer`

@@ -41,6 +41,10 @@ Screen Remote uses the local dadb `2.0.0` included build through `includeBuild("
 - The shared helper contract is versioned as `1.4.2` at `/data/local/tmp/dadb-helper.jar`. `prepareRemoteDadbHelper()` verifies the installed JAR through `HelperVersionMain`, reuses a matching copy, and uploads then verifies once when the file is missing or its version differs. Feature helpers do not maintain separate remote JARs or upload rules.
 - Live touch begins with a fixed protocol magic, serializes action/x/y requests, acknowledges every event, reports bounded UTF-8 errors, and supports an explicit stop command. Stream closure must interrupt an in-flight request without interleaving another command.
 - `dadb-android` now targets Android API 21 at both the library and native build boundary. Platform compatibility helpers avoid newer Java filesystem/concurrency APIs where older Android runtimes do not provide them.
+- Native `tcpip` protocol command support (`tcpip(port)` to restart device adbd listening on a specified network port).
+- Configurable kernel `TcpKeepAlive` probing with Android Q+ / ExtendedSocketOptions support and graceful platform fallback.
+- Hardened transport error model: classifies `AdbStreamClosed` as unrecoverable to keep healthy transports alive and prevent non-idempotent command replays.
+- Core concurrency safety and sync throughput improvements: atomic `AdbStream.close()` via `AtomicBoolean`, thread-safe `MessageQueue.stopListening()` signaling all waiting threads, zero-progress sync loop defense, unbuffered `AdbSync` payload writes, and strict `.use { }` descriptor cleanup.
 - Explicit operation results such as `SyncResult`, `InstallResult`, and `UninstallResult`; the app must not treat failure as success.
 
 These capabilities have current implementation evidence in both the library and app. One-off upstream commit-comparison records from the old page are intentionally not retained.

@@ -41,6 +41,10 @@ Screen Remote 通过 `Screen-Remote/settings.gradle.kts` 中的 `includeBuild(".
 - 共享 helper 协议版本为 `1.4.2`，稳定路径是 `/data/local/tmp/dadb-helper.jar`。`prepareRemoteDadbHelper()` 通过 `HelperVersionMain` 校验已安装 JAR：版本匹配时直接复用，文件缺失或版本不符时上传并再校验一次；各功能 helper 不再各自维护远端 JAR 或上传规则。
 - 实时触摸流先校验固定 protocol magic，再串行发送 action/x/y 请求并等待每个事件的确认；错误使用有长度上限的 UTF-8 文本返回，停止使用显式命令。关闭 stream 必须能中断正在等待的请求，且不能插入另一个命令。
 - `dadb-android` 的库与 native 构建边界现统一支持 Android API 21；平台兼容 helper 会避开旧 Android runtime 不具备的新 Java 文件系统与并发 API。
+- 原生 `tcpip` 协议命令支持（`tcpip(port)`，支持直接向设备发送命令切换为指定端口的网络监听）。
+- 内核级 `TcpKeepAlive` 探测机制，支持 Android Q+ 与 ExtendedSocketOptions，并具备平台向下兼容降级能力。
+- 传输错误模型加固：将 `AdbStreamClosed` 明确分类为不可恢复错误（unrecoverable），避免错误重放非幂等命令并保护底层健康链路。
+- 核心并发安全与 Sync 吞吐量优化：`AdbStream.close()` 基于 `AtomicBoolean` 实现原子安全关闭；`MessageQueue.stopListening()` 加锁并唤醒所有等待线程；`AdbSync` 移除冗余的单缓冲区 flush 提升 push 吞吐量，并增加零进展（zero-progress）死循环防御；文件与 stream 统一采用 `.use { }` 防范描述符泄漏。
 - `SyncResult`、`InstallResult`、`UninstallResult` 等显式操作结果；主工程不得把 failure 当成成功。
 
 这些是库和主工程当前都有实现证据的能力，不保留旧页中的一次性上游 commit 对比记录。

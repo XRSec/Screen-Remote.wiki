@@ -84,8 +84,8 @@ When a human runs `git push` in the `Screen-Remote/` subrepository, the `pre-pus
 
 - With the exact confirmation marker: allow the push immediately.
 - Without it: invoke `$screen-remote-engineering`, read all outgoing committed code, update the outer `external/wiki-android/` as needed, generate a marked commit message, and reject this push attempt.
-- Run the review with `gpt-5.6-sol` and `medium` reasoning; keep the app subrepository read-only and make only the outer Wiki workspace writable.
-- While the review is running, store its exact Codex session ID and SHA range under the subrepository Git state directory. After a terminal interruption, run `make wiki-resume` from the outer root to continue that session, then clear the recovery context after the message is generated successfully.
+- Run the review with Claude Code (`claude-haiku-5-5`); keep the app subrepository read-only and make only the outer Wiki workspace writable.
+- While the review is running, store its exact Claude session ID and SHA range under the subrepository Git state directory. After a terminal interruption, run `make wiki-resume` from the outer root to continue that session, then clear the recovery context after the message is generated successfully.
 - The subrepository `pre-commit` hook rejects commits while the recovery context is non-empty, preventing history changes before review completion; a missing or empty context does not block commits.
 - The hook must not rebase, amend, commit, or push.
 

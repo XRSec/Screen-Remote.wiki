@@ -2,7 +2,7 @@
 
 [中文](开发文档-概览-构建与入口)
 
-Last updated: 2026-10-29
+Last updated: 2026-12-16
 
 ## Current build baseline
 
@@ -14,7 +14,7 @@ Last updated: 2026-10-29
 | Java/Kotlin target | `21` | `app/build.gradle.kts` |
 | Android SDK | `compileSdk 37` / `targetSdk 37` / `minSdk 23` | `app/build.gradle.kts` |
 | Build Tools | `37.0.0` | `app/build.gradle.kts` |
-| NDK | `30.0.15729638` | Build scripts in `external/dadb/dadb-android`. |
+| NDK | `30.0.16248370` | `app/build.gradle.kts` and `external/dadb/dadb-android` |
 | CMake | `4.1.2` | Build scripts in `external/dadb/dadb-android`. |
 | C++ | `C++17` | `external/dadb/dadb-android` |
 | scrcpy server | `5.0.1` with pinned SHA-256 | `app/build.gradle.kts` |
@@ -28,6 +28,7 @@ Version numbers on this page are read from current build files, never inferred f
 The build also:
 
 - builds `external/dadb/dadb-helper`, synchronizes `dadb-helper.jar` into app-generated assets, and verifies the same versioned helper before remote feature use;
+- packages the prebuilt 4-ABI 16 KB (`0x4000`) page-aligned `app/libs/tsnet-android.aar` (built from `Screen-Remote/tsnet-android/` via `gomobile bind` with NDK `30.0.16248370`) for the built-in userspace Tailscale tunnel;
 - produces ABI outputs for `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`, plus a universal APK by default;
 - supports overriding ABI outputs with `-PTARGET_ABI=<comma-separated ABIs>`, for example `-PTARGET_ABI=arm64-v8a,armeabi-v7a`;
 - verifies the bundled scrcpy server SHA-256 before `preBuild` and `check`; and
@@ -61,7 +62,7 @@ Both should identify the same Android SDK. Local SDK paths are developer-environ
 
 | Entry point | Responsibility |
 | --- | --- |
-| `app/ScreenRemoteApp.kt` | Initializes logging, settings observation, haptics, local decoder cache, dadb runtime root, ADB connection management, and mDNS discovery. |
+| `app/ScreenRemoteApp.kt` | Initializes logging, settings observation, haptics, local decoder cache, dadb runtime root, ADB connection management, Tailscale runtime lifecycle hooks, and mDNS discovery. |
 | `app/MainActivity.kt` | Configures edge-to-edge, theme, and language, accepts browsable `screen-remote://` Intents in `singleTask` mode, and hosts `MainScreen` plus the optional debug-log overlay. |
 | `feature/session/ui/MainScreen.kt` | Top-level Compose routing for the sessions page, settings pages, management pages, and remote display. |
 | `service/ScrcpyForegroundService.kt` | Coordinates an active remote session with Android foreground lifetime. |

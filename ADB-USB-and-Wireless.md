@@ -13,11 +13,12 @@ This page defines the common model and transport-specific boundaries for TCP, US
 
 ## Transports and identity
 
-`ConnectionTransport` currently has `TCP`, `USB`, and `MDNS`. `ConnectionCandidate.deviceIdentifier()` produces:
+`ConnectionTransport` currently has `TCP`, `USB`, `MDNS`, and `TAILSCALE`. `ConnectionCandidate.deviceIdentifier()` produces:
 
 - `usb:<serial>`
 - `tcp:<normalized-host>:<port>`
 - `mdns:<canonical-device-serial>`
+- `tailscale:<normalized-host>:<port>`
 
 An mDNS session retains service information for resolution, but runtime identity is normalized to the device serial through `DeviceTransportSerial.mdnsDeviceSerial()`. A resolved `ip:port` is only the current endpoint and does not replace mDNS identity. Business code must not automatically merge USB, TCP, and mDNS into one physical-device identity.
 
@@ -42,6 +43,16 @@ Heartbeat is a fallback and must not override or delay detach cleanup. USB recov
 Wireless Debugging has separate pairing and connect phases. The mDNS monitor observes both TLS pairing and connect services and supplies presence and selection state for saved mDNS sessions. Monitoring starts for tracked sessions or interactive consumers and may pause during a connected game session to reduce unrelated work.
 
 mDNS is not automatic pairing. A pairing service may trigger a pairing prompt; a connect service can create a TLS ADB connection only when trust material is valid. See [Device Pairing and Wireless Debugging](Device-Pairing-and-Wireless-Debugging).
+
+On Android API 37+ (`targetSdk = 37`), silent background mDNS discovery in `MdnsSessionDiscoveryManager` is gated on `android.permission.ACCESS_LOCAL_NETWORK` (`shouldMonitorMdnsDiscovery`) so unpermitted screens (such as Settings) do not trigger spurious system "Choose a device to connect" dialogs; monitoring resumes automatically once the user grants local network access during an explicit scan.
+
+## Built-in Tailscale and Concurrent Endpoint Racing
+
+Screen Remote embeds a non-`VpnService` userspace Tailscale runtime (`app/libs/tsnet-android.aar`, 4-ABI 16 KB page-aligned via `Screen-Remote/tsnet-android/` with Android 11–16 SELinux `getifaddrs(3)` adaptation) so remote Tailscale connections never occupy the system VPN slot:
+
+- **Credential Storage & Auto-Renewal**: OAuth client credentials and state are encrypted with Android Keystore AES-256-GCM (`TailscaleCrypto` / `TailscaleConfigStore`), supporting automatic OAuth key renewal and on-demand tunnel startup (`TailscaleRuntimeManager`).
+- **Concurrent Connection Race (`AdbConnectionRace`)**: A session may carry a dedicated Tailscale address slot alongside USB, mDNS, and TCP endpoints. Connection attempts race all configured endpoints concurrently under a 280 ms decision window with deterministic priority `USB > MDNS > TCP > TAILSCALE`.
+- **Tunnel Lease & Idle GC (`ForwardLease`)**: Each active Tailscale ADB socket binds a `ForwardLease` to its `AdbConnection` lifecycle (`TailscaleTunnelResolver`) and runs foreground/background idle garbage collection to close unused local forwarders cleanly.
 
 ## Nearby discovery
 
@@ -89,8 +100,9 @@ Screen Remote integrates `LocalAdbManager` to configure, verify, and maintain lo
 
 ## Regression anchors
 
-- `DeviceTransportSerialTest` and `ConnectionCandidatePolicyTest`: identity normalization and candidate policy.
-- `SessionDataEndpointTest` and `SessionDialogStateConnectionCandidatesTest`: persistence and UI endpoint conversion.
-- `MdnsSessionPresenceTest`, `MdnsServiceSelectionTest`, and `NearbyAdbScannerTest`: discovery source coverage and selection.
+- `DeviceTransportSerialTest`, `ConnectionCandidatePolicyTest`, and `ConnectionCandidateTailscaleTest`: identity normalization and candidate policy.
+- `SessionDataEndpointTest`, `SessionDialogStateConnectionCandidatesTest`, and `SessionDialogStateTailscaleSlotTest`: persistence and UI endpoint conversion.
+- `MdnsSessionPresenceTest`, `MdnsServiceSelectionTest`, and `NearbyAdbScannerTest`: discovery source coverage, API 37 permission gating, and selection.
+- `TailscaleConfigAndOAuthTest`, `TailscaleRuntimeAndTunnelTest`, and `AdbConnectionRaceAndClassifierTest`: Tailscale credential encryption/renewal, tunnel leases, and 280 ms concurrent racing.
 - `NearbyAdbScanner` and `NearbyAdbScannerTest`: LAN scan strategy, response classification, and protocol constants.
 - USB permission and physical detach still require device acceptance testing.

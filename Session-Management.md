@@ -18,6 +18,8 @@ A session is the basic unit in Screen Remote. It describes one device connection
 ## Common operations
 
 - Create, edit, copy, or delete a session.
+- **Card gestures**: short-tap a card to connect; **long-press and release** to open the action menu (Connect / Manage / Edit / Copy / Copy URL / Delete); **long-press and move vertically** to drag-reorder cards directly (no separate drag handle); tap the bottom-right refresh button to reset a stale link and codec cache.
+- **Swipe navigation**: swipe left on the idle Home session list to open [Settings](Settings), and swipe right on the Settings root page to return.
 - Open remote control from a session.
 - Open the management pages from a session.
 - Copy a session deep-link URL for sharing.
@@ -31,6 +33,7 @@ The list reflects the real state: USB or Wi-Fi transport, remote control active,
 - `TCP`: enter an IP/host and port.
 - `USB`: enter a USB serial or select a scanned device.
 - `mDNS`: enter an `_adb-tls-connect._tcp` service or select a nearby Wireless Debugging device.
+- `Tailscale`: optional dedicated Tailscale address slot (`<host/IP>:<port>`) configured alongside USB, mDNS, or TCP; connections race all configured endpoints concurrently (`USB > mDNS > TCP > Tailscale`).
 
 The app converts these values to `usb:<serial>`, `tcp:<host>:<port>`, or `mdns:<service>` internally. Users do not add these prefixes. USB, TCP, and mDNS are separate transports and are not automatically assumed to represent the same physical device.
 

@@ -21,6 +21,7 @@ Settings contains app-wide preferences and maintenance tools. Session-specific o
 
 - **Manage ADB Keys**: inspect or delete authentication key pairs. If a device remains unauthorized, remove the stale key and reconnect so the target can request authorization again.
 - **Device Pairing**: pair through Wireless Debugging with the target IP, pairing port, and pairing code shown by Android.
+- **Built-in Tailscale**: configure OAuth credentials once for Screen Remote's non-VPN userspace Tailscale tunnel, supporting automatic key renewal and direct remote ADB/scrcpy connections without occupying the system VPN slot.
 - **Local Wireless Debugging (Local ADB)**: configure and maintain a local ADB loopback environment on the host Android device.
   - **Developer Options & USB Debugging**: independent switches to toggle system `DEVELOPMENT_SETTINGS_ENABLED` and `ADB_ENABLED` without cross-coupling (enabling wireless debugging never silently forces USB debugging on).
   - **Local Port Configuration & Probing**: configurable fixed port (default `5555`) with fast reflection probing of `service.adb.tls.port` (Android 11+) and `service.adb.tcp.port`, verified via loopback socket.
@@ -46,6 +47,8 @@ Detailed stream logging can be noisy. Enable only the category needed to reprodu
 
 - **Submit Issue** opens the project issue tracker.
 - **User Guide** opens this Wiki, whose default landing page is English; use each page's Chinese link when needed.
+- **Feature Guide** opens the full 14-page bilingual onboarding guide anytime for review (automatic onboarding popup runs only on first launch).
+- **Swipe to Exit**: swipe right on the Settings root page to return to the Home session list.
 
 ## Settings related to remote control
 

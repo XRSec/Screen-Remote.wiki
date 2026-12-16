@@ -13,11 +13,12 @@
 
 ## Transport 与身份
 
-`ConnectionTransport` 当前只有 `TCP`、`USB`、`MDNS`。`ConnectionCandidate.deviceIdentifier()` 生成：
+`ConnectionTransport` 当前包含 `TCP`、`USB`、`MDNS` 与 `TAILSCALE`。`ConnectionCandidate.deviceIdentifier()` 生成：
 
 - `usb:<serial>`
 - `tcp:<normalized-host>:<port>`
 - `mdns:<canonical-device-serial>`
+- `tailscale:<normalized-host>:<port>`
 
 mDNS 会话保存 service 信息用于解析，但运行身份经 `DeviceTransportSerial.mdnsDeviceSerial()` 归一化为设备 serial；resolved `ip:port` 只是当前端点，不替代 mDNS 身份。不要在业务层自动把 USB、TCP 与 mDNS 合并为同一物理设备。
 
@@ -42,6 +43,16 @@ USB 主路径为：扫描 ADB interface → 请求权限 → 刷新授权后的 
 Wireless Debugging 是 pairing 与 connect 两个阶段。mDNS monitor 同时观察 TLS pairing/connect services，并为已保存的 mDNS 会话提供在线状态和选择列表。它按已跟踪会话或交互消费者启停；已连接的游戏会话可暂停发现以减少无关工作。
 
 mDNS 不是自动配对。pairing service 可触发配对提示，connect service 只有在信任材料有效后才能完成 TLS ADB 连接。详细流程见 [设备配对与无线调试](开发文档-指南-设备配对与无线调试)。
+
+在 Android API 37+（`targetSdk = 37`）上，`MdnsSessionDiscoveryManager` 的后台静默 mDNS 发现受 `android.permission.ACCESS_LOCAL_NETWORK` 门控（`shouldMonitorMdnsDiscovery`），避免在设置页等未授权场景误弹系统「选择要连接的设备」授权框；用户在扫描入口授权后自动恢复监听。
+
+## 内置 Tailscale 与多地址并发竞速
+
+Screen Remote 内置非 `VpnService` 用户态 Tailscale 运行时（`app/libs/tsnet-android.aar`，由 `Screen-Remote/tsnet-android/` 构建为 4-ABI 16 KB 页对齐 AAR 并适配 Android 11–16 SELinux `getifaddrs(3)`），跨公网连接不抢占系统 VPN 槽位：
+
+- **凭据加密与自动续期**：OAuth 授权凭据与状态通过 Android Keystore AES-256-GCM 加密存储（`TailscaleCrypto` / `TailscaleConfigStore`），支持密钥自动续期与连接前按需拉起隧道（`TailscaleRuntimeManager`）。
+- **并发连接竞速（`AdbConnectionRace`）**：单个会话可在 USB、mDNS、TCP 之外独立配置 Tailscale 地址槽位；建链时并发探测所有候选端点，并在 280 ms 决策窗口内按 `USB > MDNS > TCP > TAILSCALE` 优先级选优。
+- **隧道租约与空闲回收（`ForwardLease`）**：每条活跃 Tailscale ADB 链路通过 `TailscaleTunnelResolver` 将 `ForwardLease` 绑定到 `AdbConnection` 生命周期，并结合前后台状态执行空闲 GC 回收本地转发端口。
 
 ## 附近设备发现
 
@@ -89,8 +100,9 @@ Screen Remote 引入了 `LocalAdbManager`，专门负责在本机配置、验证
 
 ## 回归锚点
 
-- `DeviceTransportSerialTest`、`ConnectionCandidatePolicyTest`：身份归一化和候选策略。
-- `SessionDataEndpointTest`、`SessionDialogStateConnectionCandidatesTest`：持久化与 UI 端点转换。
-- `MdnsSessionPresenceTest`、`MdnsServiceSelectionTest` 与 `NearbyAdbScannerTest`：发现来源、在线状态与选择。
+- `DeviceTransportSerialTest`、`ConnectionCandidatePolicyTest` 与 `ConnectionCandidateTailscaleTest`：身份归一化和候选策略。
+- `SessionDataEndpointTest`、`SessionDialogStateConnectionCandidatesTest` 与 `SessionDialogStateTailscaleSlotTest`：持久化与 UI 端点转换。
+- `MdnsSessionPresenceTest`、`MdnsServiceSelectionTest` 与 `NearbyAdbScannerTest`：发现来源、API 37 权限门控、在线状态与选择。
+- `TailscaleConfigAndOAuthTest`、`TailscaleRuntimeAndTunnelTest` 与 `AdbConnectionRaceAndClassifierTest`：Tailscale 凭据加密/续期、隧道租约与 280 ms 并发竞速。
 - `NearbyAdbScanner` 与 `NearbyAdbScannerTest`：局域网扫描策略、响应类型识别和协议常量。
 - USB 权限与物理 detach 仍需要真机验收。

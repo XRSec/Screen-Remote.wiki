@@ -94,7 +94,9 @@
 
 ### 页面系列
 
-- 首页会话卡片：高度 `120.dp`、圆角 `12.dp`、阴影 `2.dp`、页面水平 padding `16.dp`、卡片间距 `16.dp`。彩色卡片是首页身份表达，不替换主题语义色。
+- 首页会话卡片：高度 `120.dp`、圆角 `12.dp`、阴影 `2.dp`、页面水平 padding `16.dp`、卡片间距 `16.dp`。彩色卡片是首页身份表达，不替换主题语义色。卡片右下角不设独立拖拽把手，由 `SessionCardGestures` 统一分流整卡手势：短按直连、长按松手弹菜单、长按挪动直接拖拽排序；拖动时呈现 iOS 风格空间反馈（蓄力 `0.97f`、浮起 `1.04f` + `-0.7f` 微倾 + `22.dp` 同色系软阴影 + `1.2.dp` 高光描边、其余卡片 `0.985f`/`0.88f` 景深退让、`120.dp` 虚线落位槽盒子及 `isSettling` 期间 `zIndex(1f)` 防穿模）。
+- 全功能引导卡片（`FirstSessionWelcomeCard` / `FirstSessionWelcomePages`）：14 页双语分页采用顶部进度条 + `1 / 14` 页码 + 「跳过/关闭」与底部显式 `insideMargin` 的「上一页 / 下一页（开始使用/完成）」`MiuixTextButton`，替代易溢出的圆点指示器；仅首次启动（`lastSeenVersion == null`）自动弹出，老用户可随时从「设置 → 反馈与支持 → 功能引导」重看。
+- 水平滑动导航（`HorizontalSwipeNavigation`）：主页空闲态左滑进入设置，设置根页右滑附带实时 `translationX` 位移反馈退出设置，并通过方向比重判定避免误劫持纵向滚动。
 - 设置与编辑会话：使用 `DialogPage`、`SectionCard` 和共享 row；设置 card 与编辑会话内部 section 均为 `12.dp`，表单行保持 `40.dp`。
 - 编解码器选择器：编码器与解码器的选项分组、结果列表使用 card `surface`；搜索框和紧凑筛选控件使用 `surfaceVariant`。页面背景、内容 card、紧凑控件与 popup 浮层在两种主题下都必须保持独立语义层级。
 - 管理功能：共享页面框架占窗口宽度 `98%`，detail 内容占窗口宽度 `95%`，并与 top row 一起位于该框架内；框架底部圆角裁剪为 `12.dp`。普通 card 和顶部 card 使用 `SessionManagementCardShape`（`12.dp`）；搜索与操作控件使用 `SessionManagementControlHeight`（`38.dp`）和 `SessionManagementControlShape`（`18.dp`）。状态 badge 和胶囊不受此圆角约束。

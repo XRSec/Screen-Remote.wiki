@@ -67,9 +67,10 @@
 - 内容区允许滚动，小屏通过宽度收缩和滚动适配，不压缩核心控件高度。
 - card 使用低装饰背景和轻分割线；section title 只承担分组语义。
 - 常规窗口使用 `DialogPage` 体系，警告类窗口使用对应 alert 组件，不混用语义。
+- **手机端全量子弹窗统一 `0.95f` 等宽**：`DialogPage`、`DialogContainer`、`IOSAlertDialog`、`SessionManagementCenteredDialog` 与全部设备发现选择弹窗（TCP / Tailscale / mDNS / USB）统一采用 `AppDimens.WINDOW_WIDTH_RATIO`（`0.95f`）并显式设置 `usePlatformDefaultWidth = false`，彻底消除手机端子窗口较外层双重缩窄的视觉割裂。
 - 普通 dialog 外层圆角为 `8.dp`；alert 的 `22.dp`、胶囊的 `999.dp` 和小图标底座属于明确语义例外，不应反向改变 card 基线。
 - 设置分组、编辑会话内部各 section、管理页普通 card 与顶部 card 使用 `12.dp`。
-- USB 设备窗口沿用 `DialogContainer`、`DialogHeader`、统一内容 padding，以及一致的刷新、加载和空状态结构，不再维护独立标题栏。
+- 设备发现选择弹窗（TCP / Tailscale / mDNS / USB）统一迁移至 `DialogPage`，提供一致的等宽尺寸、刷新按钮、实时扫描进度条与自适应滚动高度。
 
 ### 表单行
 
@@ -94,7 +95,7 @@
 
 ### 页面系列
 
-- 首页会话卡片：高度 `120.dp`、圆角 `12.dp`、阴影 `2.dp`、页面水平 padding `16.dp`、卡片间距 `16.dp`。彩色卡片是首页身份表达，不替换主题语义色。卡片右下角不设独立拖拽把手，由 `SessionCardGestures` 统一分流整卡手势：短按直连、长按松手弹菜单、长按挪动直接拖拽排序；拖动时呈现 iOS 风格空间反馈（蓄力 `0.97f`、浮起 `1.04f` + `-0.7f` 微倾 + `22.dp` 同色系软阴影 + `1.2.dp` 高光描边、其余卡片 `0.985f`/`0.88f` 景深退让、`120.dp` 虚线落位槽盒子及 `isSettling` 期间 `zIndex(1f)` 防穿模）。
+- 首页会话卡片：高度 `120.dp`、圆角 `12.dp`、阴影 `2.dp`、页面水平 padding `16.dp`、卡片间距 `16.dp`。彩色卡片是首页身份表达，不替换主题语义色。卡片右下角不设独立拖拽把手，由 `SessionCardGestures` 统一分流整卡手势：短按直连、**按住触发长按即弹出操作菜单**（无需等待松手），**按住继续挪动超过阈值自动收起菜单并无缝切入拖拽排序**；拖动时呈现 iOS 风格空间反馈（蓄力 `0.97f`、浮起 `1.04f` + `-0.7f` 微倾 + `22.dp` 同色系软阴影 + `1.2.dp` 高光描边、其余卡片 `0.985f`/`0.88f` 景深退让、`120.dp` 虚线落位槽盒子及 `isSettling` 期间 `zIndex(1f)` 防穿模）。
 - 全功能引导卡片（`FirstSessionWelcomeCard` / `FirstSessionWelcomePages`）：14 页双语分页采用顶部进度条 + `1 / 14` 页码 + 「跳过/关闭」与底部显式 `insideMargin` 的「上一页 / 下一页（开始使用/完成）」`MiuixTextButton`，替代易溢出的圆点指示器；仅首次启动（`lastSeenVersion == null`）自动弹出，老用户可随时从「设置 → 反馈与支持 → 功能引导」重看。
 - 水平滑动导航（`HorizontalSwipeNavigation`）：主页空闲态左滑进入设置，设置根页右滑附带实时 `translationX` 位移反馈退出设置，并通过方向比重判定避免误劫持纵向滚动。
 - 设置与编辑会话：使用 `DialogPage`、`SectionCard` 和共享 row；设置 card 与编辑会话内部 section 均为 `12.dp`，表单行保持 `40.dp`。

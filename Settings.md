@@ -21,7 +21,10 @@ Settings contains app-wide preferences and maintenance tools. Session-specific o
 
 - **Manage ADB Keys**: inspect or delete authentication key pairs. If a device remains unauthorized, remove the stale key and reconnect so the target can request authorization again.
 - **Device Pairing**: pair through Wireless Debugging with the target IP, pairing port, and pairing code shown by Android.
-- **Built-in Tailscale**: configure OAuth credentials once for Screen Remote's non-VPN userspace Tailscale tunnel, supporting automatic key renewal and direct remote ADB/scrcpy connections without occupying the system VPN slot.
+- **Built-in Tailscale**: configure a manual auth key or OAuth auto-renewal for Screen Remote's non-VPN userspace Tailscale tunnel without occupying the system VPN slot. For OAuth auto-renewal, open **Setup Guide** in Advanced Settings for scrollable step-by-step instructions:
+  1. On Tailscale Admin Console (**Access controls → Tags**), create `tag:screen-remote` and set **Tag owner** to your own account (e.g. `user@provider`) or `autogroup:admin` (never `tag:screen-remote`).
+  2. On **Settings → Trust credentials**, add an **OAuth** credential (not OpenID), fill Description → Continue → **Custom scopes** → under **Keys**, grant **Auth Keys → Write** (not OAuth keys) → bind `tag:screen-remote` → Save.
+  3. Paste the generated **Client ID** and **Client Secret** back into the app and tap **Save & Generate Key**.
 - **Local Wireless Debugging (Local ADB)**: configure and maintain a local ADB loopback environment on the host Android device.
   - **Developer Options & USB Debugging**: independent switches to toggle system `DEVELOPMENT_SETTINGS_ENABLED` and `ADB_ENABLED` without cross-coupling (enabling wireless debugging never silently forces USB debugging on).
   - **Local Port Configuration & Probing**: configurable fixed port (default `5555`) with fast reflection probing of `service.adb.tls.port` (Android 11+) and `service.adb.tcp.port`, verified via loopback socket.

@@ -8,7 +8,8 @@ The project manages Chinese and English in code. User-visible copy is represente
 
 - `TextPair.kt`: bilingual values, language selection, and formatting.
 - `CommonTexts`, `LogTexts`, and `EventBusTexts`: common, logging, and event copy.
-- `SessionTexts`, `SettingsTexts`, `AdbTexts`, `RemoteTexts`, `CodecTexts`, `ManagementTexts`, and `DebugTexts`: feature-domain copy.
+- `SessionTexts`, `SessionHelpTexts`, `SessionLatencyTexts`, `SettingsTexts`, `ServiceAndBackupTexts`, `AdbTexts`, `RemoteTexts`, `CodecTexts`, `ManagementTexts`, and `DebugTexts`: feature-domain copy (split by domain to stay modular and under the 500-line ceiling).
+- `app/src/main/res/values/strings.xml` & `values-zh/strings.xml`: Android manifest/system-required string resources (such as Accessibility Service description and floating-menu system labels) kept in full Chinese/English parity.
 - `LanguageManager`: the single source of the active language.
 
 Local, non-reusable copy may remain in a feature-specific text object. Only stable cross-feature copy belongs in `core/i18n/`.

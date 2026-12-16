@@ -50,21 +50,23 @@ mDNS 不是自动配对。pairing service 可触发配对提示，connect servic
 
 Screen Remote 内置非 `VpnService` 用户态 Tailscale 运行时（`app/libs/tsnet-android.aar`，由 `Screen-Remote/tsnet-android/` 构建为 4-ABI 16 KB 页对齐 AAR 并适配 Android 11–16 SELinux `getifaddrs(3)`），跨公网连接不抢占系统 VPN 槽位：
 
-- **凭据加密与自动续期**：OAuth 授权凭据与状态通过 Android Keystore AES-256-GCM 加密存储（`TailscaleCrypto` / `TailscaleConfigStore`），支持密钥自动续期与连接前按需拉起隧道（`TailscaleRuntimeManager`）。
-- **并发连接竞速（`AdbConnectionRace`）**：单个会话可在 USB、mDNS、TCP 之外独立配置 Tailscale 地址槽位；建链时并发探测所有候选端点，并在 280 ms 决策窗口内按 `USB > MDNS > TCP > TAILSCALE` 优先级选优。
+- **Android 沙盒加固与版本注入**：`tsnet_bridge.go` 启动前在 `stateDir` 下准备私有 `logs` / `cache` / `tmp` 目录并写入 `TS_LOGS_DIR`、`XDG_CACHE_HOME`、`TMPDIR` 与兜底 `HOME`，避免 Android 沙盒下 `logpolicy.LogsDir` 触发 `SIGABRT` panic，并在顶层 `runConnect` 增加 `recover()` 防御兜底；`build_aar.sh` 通过 `-ldflags` 注入 `shortStamp` / `longStamp`（如 `1.106.6-screenremote`），消除 Tailscale 控制台的 `-ERR-BuildInfo`。
+- **凭据加密、IO 线程解耦与自动续期**：OAuth 授权凭据与状态通过 Android Keystore AES-256-GCM 加密存储（`TailscaleCrypto` / `TailscaleConfigStore`），支持密钥自动续期与按需拉起隧道（`TailscaleRuntimeManager`），并将所有阻塞引擎调用统一切至 `Dispatchers.IO` 防止主线程 ANR。
+- **原生 Peer 列表与 ADB 探测**：`tsnet_discovery.go` 导出 `ListPeersJSON()`（经 `LocalClient().Status` 拉取全量对端，兼容 Headscale 自定义网段，不再硬编码 `100.64.0.0/10`）与 `ProbeAdb()`（经 `tsnet` 隧道直连并识别 TCP/TLS ADB）。
+- **并发连接竞速与延迟测速**：`TAILSCALE` 已归入主/备地址设备类型，可与 USB、mDNS、TCP 并发竞速（280 ms 决策窗口，优先级 `USB > MDNS > TCP > TAILSCALE`）；`AdbLatencyBenchmark` 对 `ConnectionTransport.TAILSCALE` 同样通过 `TailscaleTunnelResolver.ensureForward()` 建立回环转发并在 `finally` 严格释放 `ForwardLease`。
 - **隧道租约与空闲回收（`ForwardLease`）**：每条活跃 Tailscale ADB 链路通过 `TailscaleTunnelResolver` 将 `ForwardLease` 绑定到 `AdbConnection` 生命周期，并结合前后台状态执行空闲 GC 回收本地转发端口。
 
 ## 附近设备发现
 
-会话列表和会话编辑弹窗可按需启动“附近 ADB 设备发现”。当前会话发现会聚合：
+首页扫描弹窗与编辑会话地址页共享同一个 `NearbyAdbScanController` 实例（未手动点击刷新时自动复用已有扫描缓存与实时进度，不重复起扫）。`NearbyAdbScanner` 采用 T+0 ms 五通道全并行流式架构：
 
-- legacy mDNS 的 `_adb._tcp` 服务（可达的 ADB endpoint）；
-- Wireless Debugging 的 `_adb-tls-connect._tcp` connect service；
-- 历史会话的主机记录，并在常见端口与动态端口范围内发起局域网探测。
+- **Legacy 与无线调试 mDNS**：聚合 `_adb._tcp` 与 `_adb-tls-connect._tcp` 服务。
+- **历史端点与本机快路径**：T+0 ms 同步探测已保存历史端点与本机常用/自定义 ADB 端口，互不阻塞。
+- **内置 `tsnet` 与系统 Tailscale VPN 对端**：内置 `tsnet` 在线 Peer 通过 `ProbeAdb()` 优先探测 `5555` + 自定义端口并在首探超时时剪枝；系统 VPN 展开 `100.64.0.0/10` 的 `/30`–`/32` 路由并放宽探测超时。
+- **局域网流式判活与端口流水线**：单波 256 并发探测 `host:5555`（直通 5555 ADB + `ConnectException` 快速 RST 识别 + `isReachable(150 ms)` 兜底），单台存活后立即触发其常用 + 自定义端口扫描，不再干等死 IP 超时。
+- **跨阶段去重与动态剪枝**：共享 `foundHosts` 让历史/常用阶段已命中的主机直接跳过 35,536 个动态高位端口；其余快速 RST 存活主机先并发过滤非 Android 特征端口，再以 40 ms 连接超时 / 128 并发优先扫描 `32768..49999`。
 
-扫描器会通过 ADB 握手返回包识别目标的 TCP 或 TLS 类型，并把发现结果作为可复制地址候选返回到会话流程中（mDNS 作为 `mdns`，TCP 作为 `tcp`）。
-
-该列表在会话弹窗内按当前快照更新，支持手动刷新。Android 14+ 启动扫描前需要授予局域网权限。
+在编辑会话地址页中，「发现设备」按协议严格分流：`TCP` 仅展示 `NearbyAdbProtocol.TCP` 设备，`mDNS` 仅展示 mDNS 无线调试设备，`Tailscale` 展示内置 `tsnet` 扫出节点与 `100.64.0.0/10` 节点。Android 14+（及 API 37+ `ACCESS_LOCAL_NETWORK`）启动扫描前需授予局域网权限。
 
 ## 本机无线调试与期望状态架构
 
@@ -103,6 +105,6 @@ Screen Remote 引入了 `LocalAdbManager`，专门负责在本机配置、验证
 - `DeviceTransportSerialTest`、`ConnectionCandidatePolicyTest` 与 `ConnectionCandidateTailscaleTest`：身份归一化和候选策略。
 - `SessionDataEndpointTest`、`SessionDialogStateConnectionCandidatesTest` 与 `SessionDialogStateTailscaleSlotTest`：持久化与 UI 端点转换。
 - `MdnsSessionPresenceTest`、`MdnsServiceSelectionTest` 与 `NearbyAdbScannerTest`：发现来源、API 37 权限门控、在线状态与选择。
-- `TailscaleConfigAndOAuthTest`、`TailscaleRuntimeAndTunnelTest` 与 `AdbConnectionRaceAndClassifierTest`：Tailscale 凭据加密/续期、隧道租约与 280 ms 并发竞速。
+- `TailscaleConfigAndOAuthTest`、`TailscaleRuntimeAndTunnelTest`、`AdbLatencyBenchmarkTest` 与 `AdbConnectionRaceAndClassifierTest`：Tailscale 凭据加密/续期、IO 调度、测速租约回收与 280 ms 并发竞速。
 - `NearbyAdbScanner` 与 `NearbyAdbScannerTest`：局域网扫描策略、响应类型识别和协议常量。
 - USB 权限与物理 detach 仍需要真机验收。

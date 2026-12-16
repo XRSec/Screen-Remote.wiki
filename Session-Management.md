@@ -7,7 +7,7 @@ A session is the basic unit in Screen Remote. It describes one device connection
 ## Session contents
 
 - Name.
-- Device type: `TCP`, `USB`, or `mDNS`.
+- Device type: `TCP`, `USB`, `mDNS`, or `Tailscale`.
 - Host, USB serial, or mDNS service name.
 - Port, entered manually only for TCP.
 - Resolution, bitrate, and frame rate.
@@ -18,7 +18,7 @@ A session is the basic unit in Screen Remote. It describes one device connection
 ## Common operations
 
 - Create, edit, copy, or delete a session.
-- **Card gestures**: short-tap a card to connect; **long-press and release** to open the action menu (Connect / Manage / Edit / Copy / Copy URL / Delete); **long-press and move vertically** to drag-reorder cards directly (no separate drag handle); tap the bottom-right refresh button to reset a stale link and codec cache.
+- **Card gestures**: short-tap a card to connect; **long-press** to open the action menu immediately (Connect / Manage / Edit / Copy / Copy URL / Delete), and **drag vertically while holding** to dismiss the menu and enter drag-reorder seamlessly (no separate drag handle); tap the bottom-right refresh button to reset a stale link and codec cache.
 - **Swipe navigation**: swipe left on the idle Home session list to open [Settings](Settings), and swipe right on the Settings root page to return.
 - Open remote control from a session.
 - Open the management pages from a session.
@@ -30,12 +30,12 @@ The list reflects the real state: USB or Wi-Fi transport, remote control active,
 
 ## Device types and input
 
-- `TCP`: enter an IP/host and port.
+- `TCP`: enter an IP/host and port, or pick from the **Discovered Devices** list (reuses the Home scanner cache & live progress without restarting scans; strictly filtered to TCP ADB endpoints).
 - `USB`: enter a USB serial or select a scanned device.
-- `mDNS`: enter an `_adb-tls-connect._tcp` service or select a nearby Wireless Debugging device.
-- `Tailscale`: optional dedicated Tailscale address slot (`<host/IP>:<port>`) configured alongside USB, mDNS, or TCP; connections race all configured endpoints concurrently (`USB > mDNS > TCP > Tailscale`).
+- `mDNS`: enter an `_adb-tls-connect._tcp` service or select a nearby Wireless Debugging device (strictly mDNS services).
+- `Tailscale`: selectable directly as a primary or backup address type (`<host/IP>:<port>`), with one-tap selection from scanned built-in `tsnet` peers or `100.64.0.0/10` nodes; connections race all configured endpoints concurrently (`USB > mDNS > TCP > Tailscale`) and latency benchmarking also routes through the built-in `tsnet` tunnel.
 
-The app converts these values to `usb:<serial>`, `tcp:<host>:<port>`, or `mdns:<service>` internally. Users do not add these prefixes. USB, TCP, and mDNS are separate transports and are not automatically assumed to represent the same physical device.
+The app converts these values to `usb:<serial>`, `tcp:<host>:<port>`, `mdns:<service>`, or `ts:<host>:<port>` internally. Users do not add these prefixes. USB, TCP, and mDNS are separate transports and are not automatically assumed to represent the same physical device.
 
 ## Recommended organization
 

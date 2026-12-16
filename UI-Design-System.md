@@ -67,9 +67,10 @@ Add a token only when it carries cross-page meaning. A parameter used by one com
 - Content may scroll. Small screens adapt by shrinking width and scrolling, not by compressing core control heights.
 - Cards use restrained backgrounds and light dividers; section titles only communicate grouping.
 - Use the `DialogPage` family for ordinary windows and the appropriate alert component for warnings.
+- **Unified mobile sub-dialog width (`0.95f`)**: `DialogPage`, `DialogContainer`, `IOSAlertDialog`, `SessionManagementCenteredDialog`, and all device-discovery pickers (TCP / Tailscale / mDNS / USB) standardize on `AppDimens.WINDOW_WIDTH_RATIO` (`0.95f`) with `usePlatformDefaultWidth = false` so nested mobile dialogs never double-shrink narrower than their parent window.
 - Ordinary dialogs use an `8.dp` outer corner. The alert's `22.dp`, pill `999.dp`, and small icon-tile corners are explicit semantic exceptions and do not redefine the card baseline.
 - Settings groups, sections inside Edit Session, ordinary management cards, and management top cards use `12.dp`.
-- USB device windows use `DialogContainer`, `DialogHeader`, shared content padding, and consistent refresh, loading, and empty-state structures instead of a private header implementation.
+- Device picker dialogs (TCP, Tailscale, mDNS, and USB) use `DialogPage` with unified width, refresh action, live scan progress, and scrollable list sizing instead of private fixed-height dialog wrappers.
 
 ### Form rows
 
@@ -94,7 +95,7 @@ Compact density is an explicit current choice: Settings items and Edit Session f
 
 ### Page families
 
-- Home session cards: `120.dp` high, `12.dp` corner, `2.dp` shadow, `16.dp` page horizontal padding, and `16.dp` card spacing. Colored cards express Home identity and do not replace theme semantic colors. Cards omit any bottom-right drag handle and separate full-card gestures via `SessionCardGestures`: short tap connects, long-press-release opens the context menu, and long-press-move enters drag-reorder with iOS-style lift feedback (`0.97f` armed press, `1.04f` lift scale, `-0.7f` tilt, `22.dp` card-tinted shadow, `1.2.dp` highlight border, `0.985f`/`0.88f` recession on sibling cards, a `120.dp` dashed drop-slot box, and `zIndex(1f)` preserved through `isSettling`).
+- Home session cards: `120.dp` high, `12.dp` corner, `2.dp` shadow, `16.dp` page horizontal padding, and `16.dp` card spacing. Colored cards express Home identity and do not replace theme semantic colors. Cards omit any bottom-right drag handle and separate full-card gestures via `SessionCardGestures`: short tap connects; **holding long-press opens the action menu immediately** without waiting for release, while **moving beyond the drag threshold dismisses the menu and transitions seamlessly into drag-reorder** with iOS-style lift feedback (`0.97f` armed press, `1.04f` lift scale, `-0.7f` tilt, `22.dp` card-tinted shadow, `1.2.dp` highlight border, `0.985f`/`0.88f` recession on sibling cards, a `120.dp` dashed drop-slot box, and `zIndex(1f)` preserved through `isSettling`).
 - Onboarding & Feature Guide (`FirstSessionWelcomeCard` / `FirstSessionWelcomePages`): 14-page bilingual pager using a compact top progress bar + `1 / 14` counter + `Skip`/`Close` action and bottom `Previous` / `Next` (`Get Started`/`Done`) `MiuixTextButton` controls with explicit `insideMargin` (replacing overflowing dot indicators). Auto-popup runs only on first launch (`lastSeenVersion == null`), and users can review the guide anytime from Settings -> Feedback & Support.
 - Horizontal swipe navigation (`HorizontalSwipeNavigation`): idle swipe-left on the Home session list opens Settings, and swipe-right on the Settings root `DialogPage` translates `translationX` live to exit back to Home without hijacking vertical scroll.
 - Settings and Edit Session: use `DialogPage`, `SectionCard`, and shared rows. Settings cards and sections inside Edit Session both use `12.dp`; form rows remain `40.dp`.

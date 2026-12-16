@@ -50,21 +50,23 @@ On Android API 37+ (`targetSdk = 37`), silent background mDNS discovery in `Mdns
 
 Screen Remote embeds a non-`VpnService` userspace Tailscale runtime (`app/libs/tsnet-android.aar`, 4-ABI 16 KB page-aligned via `Screen-Remote/tsnet-android/` with Android 11–16 SELinux `getifaddrs(3)` adaptation) so remote Tailscale connections never occupy the system VPN slot:
 
-- **Credential Storage & Auto-Renewal**: OAuth client credentials and state are encrypted with Android Keystore AES-256-GCM (`TailscaleCrypto` / `TailscaleConfigStore`), supporting automatic OAuth key renewal and on-demand tunnel startup (`TailscaleRuntimeManager`).
-- **Concurrent Connection Race (`AdbConnectionRace`)**: A session may carry a dedicated Tailscale address slot alongside USB, mDNS, and TCP endpoints. Connection attempts race all configured endpoints concurrently under a 280 ms decision window with deterministic priority `USB > MDNS > TCP > TAILSCALE`.
+- **Android Sandbox Hardening & Build Version Stamping**: Before starting `tsnet`, `tsnet_bridge.go` prepares private `logs`, `cache`, and `tmp` subdirectories under `stateDir` and exports `TS_LOGS_DIR`, `XDG_CACHE_HOME`, `TMPDIR`, and fallback `HOME` to prevent Android sandbox `logpolicy.LogsDir` panics, guarded by top-level `recover()` fallback. `build_aar.sh` injects `shortStamp` / `longStamp` (e.g. `1.106.6-screenremote`) via `-ldflags` so Tailscale Admin Console no longer reports `-ERR-BuildInfo`.
+- **Credential Storage, IO Offloading & Auto-Renewal**: OAuth client credentials and state are encrypted with Android Keystore AES-256-GCM (`TailscaleCrypto` / `TailscaleConfigStore`), supporting automatic OAuth key renewal and on-demand tunnel startup (`TailscaleRuntimeManager`) with blocking engine calls strictly dispatched on `Dispatchers.IO`.
+- **Native Peer Listing & ADB Probing**: `tsnet_discovery.go` exports `ListPeersJSON()` (via `LocalClient().Status`, compatible with custom Headscale subnets without hard-coding `100.64.0.0/10`) and `ProbeAdb()` (dialing over `tsnet` to classify TCP/TLS ADB daemons directly).
+- **Concurrent Connection Race & Latency Benchmarking**: A session may configure `TAILSCALE` directly as a primary or backup endpoint alongside USB, mDNS, and TCP. Connection attempts race all configured endpoints concurrently under a 280 ms decision window with deterministic priority `USB > MDNS > TCP > TAILSCALE`. `AdbLatencyBenchmark` also routes `ConnectionTransport.TAILSCALE` rounds through `TailscaleTunnelResolver.ensureForward()` and releases the `ForwardLease` in `finally`.
 - **Tunnel Lease & Idle GC (`ForwardLease`)**: Each active Tailscale ADB socket binds a `ForwardLease` to its `AdbConnection` lifecycle (`TailscaleTunnelResolver`) and runs foreground/background idle garbage collection to close unused local forwarders cleanly.
 
 ## Nearby discovery
 
-The session list and address editor can start **Nearby ADB Discovery** on demand. This discovery currently combines:
+The Home scanner and session address editor share a single `NearbyAdbScanController` instance (reusing cached results and live progress without restarting scans unless manually refreshed). `NearbyAdbScanner` executes a T+0 ms five-channel concurrent pipeline:
 
-- legacy mDNS `_adb._tcp` services (advertised ADB endpoints),
-- Wireless Debugging `_adb-tls-connect._tcp` connect services, and
-- active session-history hosts scanned across common and dynamic ADB ports.
+- **Legacy & Wireless mDNS**: `_adb._tcp` advertised endpoints and `_adb-tls-connect._tcp` Wireless Debugging connect services.
+- **Historical & Local Endpoints**: Saved session endpoints and local common/custom ADB ports probed immediately at T+0 ms.
+- **Built-in `tsnet` & System Tailscale VPN Peers**: Online built-in `tsnet` peers probed via `ProbeAdb()` (prioritizing `5555` + saved custom ports with timeout pruning) and system VPN `100.64.0.0/10` `/30`–`/32` routes expanded via `NearbyAdbNetworkPlanner`.
+- **Streaming LAN Liveness & Port Pipeline**: Single-wave 256-way host liveness probing (`host:5555` TCP/ADB fast-path + `ConnectException` fast-RST detection + `isReachable(150 ms)` fallback) immediately triggers common + custom port probing as each alive host responds.
+- **Cross-Stage Deduplication & Dynamic Pruning**: Shared `foundHosts` skips already-discovered hosts from 35,536-port dynamic scanning; remaining fast-RST hosts filter non-Android hint ports concurrently and scan `32768..49999` first at 40 ms connect timeout / 128 workers.
 
-The scanner classifies each discovered endpoint as TCP or TLS by probing the ADB connect response and exposes both as address candidates for quick copy/paste in the session flow.
-
-The list is snapshot-based while the dialog is open; users can refresh manually. Discovery requires local network permission on Android 14+.
+In the session address editor, discovery lists are strictly filtered by transport: `TCP` shows only `NearbyAdbProtocol.TCP` endpoints, `mDNS` shows only mDNS connect services, and `Tailscale` shows built-in `tsnet` peers and `100.64.0.0/10` endpoints. Discovery requires local network permission on Android 14+ (and `ACCESS_LOCAL_NETWORK` on API 37+).
 
 ## Local ADB and Desired State Architecture
 
@@ -103,6 +105,6 @@ Screen Remote integrates `LocalAdbManager` to configure, verify, and maintain lo
 - `DeviceTransportSerialTest`, `ConnectionCandidatePolicyTest`, and `ConnectionCandidateTailscaleTest`: identity normalization and candidate policy.
 - `SessionDataEndpointTest`, `SessionDialogStateConnectionCandidatesTest`, and `SessionDialogStateTailscaleSlotTest`: persistence and UI endpoint conversion.
 - `MdnsSessionPresenceTest`, `MdnsServiceSelectionTest`, and `NearbyAdbScannerTest`: discovery source coverage, API 37 permission gating, and selection.
-- `TailscaleConfigAndOAuthTest`, `TailscaleRuntimeAndTunnelTest`, and `AdbConnectionRaceAndClassifierTest`: Tailscale credential encryption/renewal, tunnel leases, and 280 ms concurrent racing.
+- `TailscaleConfigAndOAuthTest`, `TailscaleRuntimeAndTunnelTest`, `AdbLatencyBenchmarkTest`, and `AdbConnectionRaceAndClassifierTest`: Tailscale credential encryption/renewal, IO dispatching, benchmark tunnel lease cleanup, and 280 ms concurrent racing.
 - `NearbyAdbScanner` and `NearbyAdbScannerTest`: LAN scan strategy, response classification, and protocol constants.
 - USB permission and physical detach still require device acceptance testing.

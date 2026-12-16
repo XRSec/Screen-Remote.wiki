@@ -34,7 +34,7 @@ When the floating ball is enabled for the session:
 - Long-press and drag left, right, up, or down for Back, Recents, Home, or notification-panel actions.
 - Continue holding without moving to capture a target-device screenshot.
 
-The menu provides Back, Home, Recents, keyboard input, file upload, layout inspection, target-resolution adaptation/restoration, and disconnect. Haptic feedback is controlled separately in [Settings](Settings).
+The menu provides Back, Home, Recents, keyboard input, file upload, layout inspection, target-resolution adaptation/restoration, and disconnect; the expanded action row also provides non-root remote unlock (supporting 3×3 pattern gestures and text/PIN password entry, with automatic screen wake-up and swipe-up). Haptic feedback is controlled separately in [Settings](Settings).
 
 ### Display controls and decoupled modes
 

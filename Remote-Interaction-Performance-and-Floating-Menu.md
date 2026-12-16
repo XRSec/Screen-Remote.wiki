@@ -72,12 +72,15 @@ The menu normally sits above the ball with a `16dp` gap. When room is insufficie
 
 The first item in the expanded action row rotates the target device. It uses `ic_toolbar_refresh` rotated `90°` clockwise and sends the scrcpy `TYPE_ROTATE_DEVICE` control message.
 
+The non-root remote unlock entry (`btn_pattern_lock`) is also placed in `layout_more_actions` to keep the main action row compact. The unlock flow is orchestrated by `feature/remote/unlock/` (`RemoteUnlockController`, `PatternLockGeometry`, `PatternLockBoundsCache`, `RemoteUnlockModels`), handling wake-up and centered swipe-up, video-to-device coordinate mapping (supporting `maxSize` scaling and orientation changes), cancellation-safe touch release, pattern bounds caching guards, and redacted diagnostics.
+
 ## Regression anchors
 
 - `TouchTransportTimingTest`: MOVE throttling and minimum hold duration.
 - `CompatibilityLiveTouchQueueTest`: bounded MOVE coalescing and the final MOVE ordering before UP/CANCEL.
 - `RemoteScreenOrientationTest`: None/Local/Target activity-orientation policy and Local-to-target synchronization decisions.
 - `FloatingMenuEdgeSnapTest`: four edges, safe insets, 2/5 visibility, menu gap, and orientation differences.
+- `PatternLockGeometryTest` / `PatternLockBoundsCacheTest` / `RemoteUnlockControllerTest`: 3×3 pattern geometry mapping, bounds cache validation, and remote unlock control flow.
 - Device multi-touch: two or more fingers retain identity and the last MOVE before UP.
 - Accessibility: a stationary handled tap invokes `performClick()` once on both video view types, while drag and multi-touch do not.
 - Rotation matrix: controller and remote portrait/landscape combinations keep the ball and overlay in controller coordinates.
